@@ -19907,7 +19907,7 @@ pub struct AgendaGetOrganizationResult {
     /// Effective module choices, combining saved configuration with organization usage.
     #[serde(rename = "modules")]
     pub modules: AgendaGetOrganizationResultModules,
-    /// Effective organization display name adopted from verified identity metadata until an administrator saves one; null when neither is available.
+    /// The organization's name as Arbol Account keeps it; null until someone signs in after it has one.
     #[serde(rename = "name")]
     pub name: Option<String>,
     /// Discriminator identifying the scheduling.organization response shape.
@@ -39060,9 +39060,6 @@ pub struct AgendaSaveOrganizationBody {
     /// Only supplied module choices are changed; unspecified modules retain their saved choice or usage-derived default.
     #[serde(rename = "modules", default, skip_serializing_if = "Option::is_none")]
     pub modules: Option<AgendaSaveOrganizationBodyModules>,
-    /// Organization display name saved by an administrator; surrounding whitespace is removed.
-    #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
 }
 
 /// A failed answer.
@@ -39251,7 +39248,7 @@ pub struct AgendaSaveOrganizationResult {
     /// Effective module choices, combining saved configuration with organization usage.
     #[serde(rename = "modules")]
     pub modules: AgendaSaveOrganizationResultModules,
-    /// Effective organization display name adopted from verified identity metadata until an administrator saves one; null when neither is available.
+    /// The organization's name as Arbol Account keeps it; null until someone signs in after it has one.
     #[serde(rename = "name")]
     pub name: Option<String>,
     /// Discriminator identifying the scheduling.organization response shape.
@@ -70028,6 +70025,20 @@ pub enum RaizAgentStatus {
     Paused,
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentPublication {
+    /// The Agent was published by another change after these unpublished changes started; publishing them is refused (AGENT_DRAFT_STALE) until they are discarded by restoring the current version.
+    #[serde(rename = "draftStale")]
+    pub draft_stale: bool,
+    /// Whether this view shows changes nobody runs yet: `publishAgent` publishes them, `restoreAgentVersion` of the current version discards them.
+    #[serde(rename = "unpublishedChanges")]
+    pub unpublished_changes: bool,
+    #[serde(rename = "version")]
+    pub version: Option<i64>,
+    #[serde(rename = "versionId")]
+    pub version_id: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizAgentChannelsItemChannelType {
     #[serde(rename = "voice")]
@@ -70148,6 +70159,11 @@ pub struct RaizAgent {
     pub updated_at: String,
     #[serde(rename = "version")]
     pub version: i64,
+    #[serde(rename = "branchId")]
+    pub branch_id: Option<String>,
+    /// What the branch shown runs, and whether this view holds changes not published yet.
+    #[serde(rename = "publication")]
+    pub publication: RaizAgentPublication,
     /// Channels assigned to the Agent. Assign one with `updateChannel`.
     #[serde(rename = "channels")]
     pub channels: Vec<RaizAgentChannelsItem>,
@@ -70170,6 +70186,465 @@ pub struct RaizAgent {
     /// The conversation graph the Agent follows beside its instructions and procedures, or null for none.
     #[serde(rename = "workflow")]
     pub workflow: Option<RaizAgentWorkflow>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchComparisonCandidate {
+    #[serde(rename = "contacts")]
+    pub contacts: i64,
+    #[serde(rename = "conversations")]
+    pub conversations: i64,
+    /// Model tokens the side's replies used.
+    #[serde(rename = "costTokens")]
+    pub cost_tokens: i64,
+    #[serde(rename = "durationSeconds")]
+    pub duration_seconds: Option<f64>,
+    /// Conversations the Agent handed to the team.
+    #[serde(rename = "escalated")]
+    pub escalated: i64,
+    /// Closed conversations the Agent resolved without anyone of the team writing.
+    #[serde(rename = "resolvedWithoutPerson")]
+    pub resolved_without_person: i64,
+    #[serde(rename = "toolCalls")]
+    pub tool_calls: i64,
+    #[serde(rename = "toolErrors")]
+    pub tool_errors: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchComparisonDifferencesItemMetric {
+    #[serde(rename = "resolvedWithoutPerson")]
+    ResolvedWithoutPerson,
+    #[serde(rename = "escalated")]
+    Escalated,
+    #[serde(rename = "toolErrors")]
+    ToolErrors,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchComparisonDifferencesItem {
+    #[serde(rename = "candidate")]
+    pub candidate: f64,
+    #[serde(rename = "high")]
+    pub high: f64,
+    #[serde(rename = "low")]
+    pub low: f64,
+    #[serde(rename = "main")]
+    pub main: f64,
+    #[serde(rename = "metric")]
+    pub metric: RaizAgentBranchComparisonDifferencesItemMetric,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchComparisonMain {
+    #[serde(rename = "contacts")]
+    pub contacts: i64,
+    #[serde(rename = "conversations")]
+    pub conversations: i64,
+    /// Model tokens the side's replies used.
+    #[serde(rename = "costTokens")]
+    pub cost_tokens: i64,
+    #[serde(rename = "durationSeconds")]
+    pub duration_seconds: Option<f64>,
+    /// Conversations the Agent handed to the team.
+    #[serde(rename = "escalated")]
+    pub escalated: i64,
+    /// Closed conversations the Agent resolved without anyone of the team writing.
+    #[serde(rename = "resolvedWithoutPerson")]
+    pub resolved_without_person: i64,
+    #[serde(rename = "toolCalls")]
+    pub tool_calls: i64,
+    #[serde(rename = "toolErrors")]
+    pub tool_errors: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchComparison {
+    #[serde(rename = "candidate")]
+    pub candidate: RaizAgentBranchComparisonCandidate,
+    #[serde(rename = "differences")]
+    pub differences: Vec<RaizAgentBranchComparisonDifferencesItem>,
+    #[serde(rename = "epochStartedAt")]
+    pub epoch_started_at: Option<String>,
+    #[serde(rename = "main")]
+    pub main: RaizAgentBranchComparisonMain,
+    #[serde(rename = "plannedSample")]
+    pub planned_sample: Option<i64>,
+    /// Whether each side reached the planned sample: until then the differences are not a result.
+    #[serde(rename = "ready")]
+    pub ready: bool,
+    /// Whether the contacts each side got differ from the split more than chance allows: the comparison is then void (`sampleRatioPValue`).
+    #[serde(rename = "sampleRatioMismatch")]
+    pub sample_ratio_mismatch: bool,
+    #[serde(rename = "sampleRatioPValue")]
+    pub sample_ratio_p_value: Option<f64>,
+    /// The candidate's share during this epoch, in percent.
+    #[serde(rename = "share")]
+    pub share: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchKind {
+    #[serde(rename = "main")]
+    Main,
+    #[serde(rename = "candidate")]
+    Candidate,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchStatus {
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "merged")]
+    Merged,
+    #[serde(rename = "archived")]
+    Archived,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranch {
+    /// Agent id.
+    #[serde(rename = "agentId")]
+    pub agent_id: String,
+    #[serde(rename = "baseVersionId")]
+    pub base_version_id: Option<String>,
+    /// Candidate: main was published after its base, so it must be rebased (`rebaseAgentBranch`) before it can be promoted.
+    #[serde(rename = "behindMain")]
+    pub behind_main: bool,
+    /// How the candidate compares with main over the newest epoch of its split (a share change starts one). Contacts that changed side when the share rose are left out.
+    #[serde(rename = "comparison", default, skip_serializing_if = "Option::is_none")]
+    pub comparison: Option<RaizAgentBranchComparison>,
+    /// An instant in RFC 3339 format, in UTC.
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    #[serde(rename = "endedAt")]
+    pub ended_at: Option<String>,
+    #[serde(rename = "headVersion")]
+    pub head_version: Option<i64>,
+    #[serde(rename = "headVersionId")]
+    pub head_version_id: Option<String>,
+    /// Agent branch id: the Agent's `main`, or a candidate (`listAgentBranches`).
+    #[serde(rename = "id")]
+    pub id: String,
+    /// main: what the organization approved; candidate: changes on trial, which run only for the share of new conversations its split gives it.
+    #[serde(rename = "kind")]
+    pub kind: RaizAgentBranchKind,
+    #[serde(rename = "name")]
+    pub name: String,
+    /// Contacts whose new conversations always run this branch, whatever the split: the team trying it on their own number.
+    #[serde(rename = "pinnedContactIds")]
+    pub pinned_contact_ids: Vec<String>,
+    /// The percent of new conversations the branch runs now: the candidate's split, and main the rest.
+    #[serde(rename = "share")]
+    pub share: f64,
+    /// A candidate leaves `active` once: `merged` when promoted into main, `archived` when discarded.
+    #[serde(rename = "status")]
+    pub status: RaizAgentBranchStatus,
+    /// Whether the branch has changes nobody runs yet.
+    #[serde(rename = "unpublishedChanges")]
+    pub unpublished_changes: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchBehindFailureCode {
+    #[serde(rename = "AGENT_BRANCH_BEHIND")]
+    AGENTBRANCHBEHIND,
+}
+
+/// Main was published after the candidate started from it. Rebase the candidate (rebaseAgentBranch), review and publish it, then promote it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchBehindFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentBranchBehindFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchConflictFailureCode {
+    #[serde(rename = "AGENT_BRANCH_CONFLICT")]
+    AGENTBRANCHCONFLICT,
+}
+
+/// Main and the candidate changed the same part since the candidate started. `conflicts` says where: choose for each in `resolutions` and rebase again.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchConflictFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentBranchConflictFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizAgentBranchConflictFailureData,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchConflictFailureDataConflictsItem {
+    /// RFC 6901 pointer to what both changed, such as `/instructions` or `/settings/model`.
+    #[serde(rename = "path")]
+    pub path: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchConflictFailureData {
+    #[serde(rename = "conflicts")]
+    pub conflicts: Vec<RaizAgentBranchConflictFailureDataConflictsItem>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchEndedFailureCode {
+    #[serde(rename = "AGENT_BRANCH_ENDED")]
+    AGENTBRANCHENDED,
+}
+
+/// The branch was promoted or discarded and no longer changes. Open a new candidate instead.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchEndedFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentBranchEndedFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchFieldError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    /// This belongs to the Agent, not to a candidate: its name, description, status, modality and the settings that take effect at once change on the Agent itself, without branchId.
+    #[serde(rename = "error")]
+    pub error: RaizAgentBranchFieldFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchFieldFailureCode {
+    #[serde(rename = "AGENT_BRANCH_FIELD")]
+    AGENTBRANCHFIELD,
+}
+
+/// This belongs to the Agent, not to a candidate: its name, description, status, modality and the settings that take effect at once change on the Agent itself, without branchId.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchFieldFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentBranchFieldFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentBranchPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<RaizAgentBranch>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: RaizAgentBranchPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchPageResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizAgentBranchPage,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchRebaseConflictsItem {
+    #[serde(rename = "base")]
+    pub base: serde_json::Value,
+    #[serde(rename = "candidate")]
+    pub candidate: serde_json::Value,
+    #[serde(rename = "main")]
+    pub main: serde_json::Value,
+    /// Instructions only: the line merge, each conflict between `<<<<<<< candidate` and `>>>>>>> main`.
+    #[serde(rename = "merged", default, skip_serializing_if = "Option::is_none")]
+    pub merged: Option<String>,
+    /// RFC 6901 pointer to what both changed.
+    #[serde(rename = "path")]
+    pub path: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchRebase {
+    /// Whether the result is now the candidate's unpublished changes (publish them to run them).
+    #[serde(rename = "applied")]
+    pub applied: bool,
+    #[serde(rename = "branch")]
+    pub branch: RaizAgentBranch,
+    #[serde(rename = "conflicts")]
+    pub conflicts: Vec<RaizAgentBranchRebaseConflictsItem>,
+    /// Every path the result takes from main.
+    #[serde(rename = "fromMain")]
+    pub from_main: Vec<String>,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchRebaseResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizAgentBranchRebase,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizAgentBranch,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchWithdrawal {
+    #[serde(rename = "branch")]
+    pub branch: RaizAgentBranch,
+    /// Open conversations that went back to main; each one answers with main from its next message.
+    #[serde(rename = "movedConversations")]
+    pub moved_conversations: i64,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentBranchWithdrawalResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizAgentBranchWithdrawal,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentCandidateExistsFailureCode {
+    #[serde(rename = "AGENT_CANDIDATE_EXISTS")]
+    AGENTCANDIDATEEXISTS,
+}
+
+/// The Agent already has a candidate. Promote or discard it before opening another.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentCandidateExistsFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentCandidateExistsFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentDraftPendingFailureCode {
+    #[serde(rename = "AGENT_DRAFT_PENDING")]
+    AGENTDRAFTPENDING,
+}
+
+/// The branch has unpublished changes. Publish or discard them first, or say with publish whether this change publishes them too.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentDraftPendingFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentDraftPendingFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentDraftStaleFailureCode {
+    #[serde(rename = "AGENT_DRAFT_STALE")]
+    AGENTDRAFTSTALE,
+}
+
+/// The Agent was published by another change after these unpublished changes started. Restore its current version to discard them, then edit again.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentDraftStaleFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentDraftStaleFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -72398,6 +72873,29 @@ pub struct RaizAgentSettingsInvalidFailure {
     pub data: Empty,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentSplitInvalidFailureCode {
+    #[serde(rename = "AGENT_SPLIT_INVALID")]
+    AGENTSPLITINVALID,
+}
+
+/// Only an active candidate with a published version takes a share of new conversations.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentSplitInvalidFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizAgentSplitInvalidFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct RaizAgentTurnPolicyToolsValue {
     /// Reuse this read's last successful result for the same arguments in the same conversation for this many seconds, until a write in the conversation succeeds. Never for availability that other contacts change.
@@ -72428,6 +72926,216 @@ pub struct RaizAgentTurnPolicy {
     /// Per-tool rules, by the name the model sees.
     #[serde(rename = "tools", default, skip_serializing_if = "Option::is_none")]
     pub tools: Option<std::collections::BTreeMap<String, RaizAgentTurnPolicyToolsValue>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentVersionKind {
+    #[serde(rename = "publish")]
+    Publish,
+    #[serde(rename = "promote")]
+    Promote,
+    #[serde(rename = "restore")]
+    Restore,
+    #[serde(rename = "preview")]
+    Preview,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersionContentIntegrationProceduresItem {
+    /// A connection's id in Account (`con_…`).
+    #[serde(rename = "connectionId")]
+    pub connection_id: String,
+    /// The digest of the procedure the Agent was saved with. When the connection's procedure (`listConnections`) has another digest, it changed: the Agent keeps this text until it is saved again.
+    #[serde(rename = "digest")]
+    pub digest: String,
+    /// The procedure's name, as its connection lists it.
+    #[serde(rename = "procedure")]
+    pub procedure: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentVersionContentIntegrationToolsItemEffect {
+    #[serde(rename = "read")]
+    Read,
+    #[serde(rename = "write")]
+    Write,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersionContentIntegrationToolsItem {
+    /// A connection's id in Account (`con_…`).
+    #[serde(rename = "connectionId")]
+    pub connection_id: String,
+    /// The digest of the definition the Agent was saved with. The Agent runs the tool as its connection lists it now (`listConnections`): another digest there only says the tool changed since.
+    #[serde(rename = "digest")]
+    pub digest: String,
+    /// `read` only looks; `write` may change data.
+    #[serde(rename = "effect")]
+    pub effect: RaizAgentVersionContentIntegrationToolsItemEffect,
+    /// The tool's name, as its connection lists it.
+    #[serde(rename = "tool")]
+    pub tool: String,
+    /// The connection's tool-list version when the Agent was saved.
+    #[serde(rename = "toolsVersion")]
+    pub tools_version: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersionContent {
+    #[serde(rename = "firstMessage")]
+    pub first_message: Option<String>,
+    #[serde(rename = "instructions")]
+    pub instructions: Option<String>,
+    /// The procedures the Agent takes from its connections, each saved with the text its connection published then. They run as free-form procedures beside `procedures`.
+    #[serde(rename = "integrationProcedures")]
+    pub integration_procedures: Vec<RaizAgentVersionContentIntegrationProceduresItem>,
+    /// The integrations' tools the Agent may call, each on the connection it runs on. The Agent runs each as its connection lists it now.
+    #[serde(rename = "integrationTools")]
+    pub integration_tools: Vec<RaizAgentVersionContentIntegrationToolsItem>,
+    /// The Knowledge documents the Agent consults.
+    #[serde(rename = "knowledgeDocumentIds")]
+    pub knowledge_document_ids: Vec<String>,
+    /// BCP 47 language tag.
+    #[serde(rename = "language")]
+    pub language: String,
+    #[serde(rename = "name")]
+    pub name: String,
+    /// The Agent's procedures. The model reads only the triggers until a conversation matches one, then loads that procedure. In an update, the complete new set.
+    #[serde(rename = "procedures")]
+    pub procedures: Vec<RaizAgentProcedure>,
+    #[serde(rename = "settings")]
+    pub settings: RaizAgentSettings,
+    #[serde(rename = "timeZone")]
+    pub time_zone: Option<String>,
+    /// The conversation graph the Agent follows beside its instructions and procedures, or null for none.
+    #[serde(rename = "workflow")]
+    pub workflow: Option<RaizAgentWorkflow>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersion {
+    /// Agent id.
+    #[serde(rename = "agentId")]
+    pub agent_id: String,
+    /// Who published it: person, ai, system, import or provider.
+    #[serde(rename = "author")]
+    pub author: String,
+    #[serde(rename = "authorId")]
+    pub author_id: Option<String>,
+    #[serde(rename = "branchId")]
+    pub branch_id: Option<String>,
+    /// SHA-256 of its content: equal contents have equal hashes whatever their number.
+    #[serde(rename = "contentSha256")]
+    pub content_sha256: String,
+    /// An instant in RFC 3339 format, in UTC.
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    /// Agent version id: one published content of one of the Agent's branches.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// How the version came to be: a publication of the branch's changes, a candidate promoted into main, an earlier version restored, or a preview of unpublished work that only a trial runs.
+    #[serde(rename = "kind")]
+    pub kind: RaizAgentVersionKind,
+    #[serde(rename = "parentVersionId")]
+    pub parent_version_id: Option<String>,
+    /// Its number, counted per Agent across its branches.
+    #[serde(rename = "version")]
+    pub version: i64,
+    #[serde(rename = "changedFields", default, skip_serializing_if = "Option::is_none")]
+    pub changed_fields: Option<Vec<String>>,
+    /// The content of the version. `settings` shows the Agent's own settings (budgets, timers, the evaluation gate) as they are now: they belong to the Agent, never to a version.
+    #[serde(rename = "content")]
+    pub content: RaizAgentVersionContent,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentVersionPageDataItemKind {
+    #[serde(rename = "publish")]
+    Publish,
+    #[serde(rename = "promote")]
+    Promote,
+    #[serde(rename = "restore")]
+    Restore,
+    #[serde(rename = "preview")]
+    Preview,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersionPageDataItem {
+    /// Agent id.
+    #[serde(rename = "agentId")]
+    pub agent_id: String,
+    /// Who published it: person, ai, system, import or provider.
+    #[serde(rename = "author")]
+    pub author: String,
+    #[serde(rename = "authorId")]
+    pub author_id: Option<String>,
+    #[serde(rename = "branchId")]
+    pub branch_id: Option<String>,
+    /// SHA-256 of its content: equal contents have equal hashes whatever their number.
+    #[serde(rename = "contentSha256")]
+    pub content_sha256: String,
+    /// An instant in RFC 3339 format, in UTC.
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    /// Agent version id: one published content of one of the Agent's branches.
+    #[serde(rename = "id")]
+    pub id: String,
+    /// How the version came to be: a publication of the branch's changes, a candidate promoted into main, an earlier version restored, or a preview of unpublished work that only a trial runs.
+    #[serde(rename = "kind")]
+    pub kind: RaizAgentVersionPageDataItemKind,
+    #[serde(rename = "parentVersionId")]
+    pub parent_version_id: Option<String>,
+    /// Its number, counted per Agent across its branches.
+    #[serde(rename = "version")]
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizAgentVersionPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersionPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<RaizAgentVersionPageDataItem>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: RaizAgentVersionPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersionPageResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizAgentVersionPage,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentVersionResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizAgentVersion,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -72822,6 +73530,21 @@ pub struct RaizAgentWorkflow {
     pub start_node_id: String,
 }
 
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizAgentWorkflowInvalidError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    /// The workflow breaks the graph rules, leaves a step without a way forward, or uses a tool this Agent cannot run there. `issues` says where.
+    #[serde(rename = "error")]
+    pub error: RaizAgentWorkflowInvalidFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizAgentWorkflowInvalidFailureCode {
     #[serde(rename = "AGENT_WORKFLOW_INVALID")]
@@ -72933,6 +73656,9 @@ pub struct RaizAgentsGetInput {
     /// Agent id.
     #[serde(rename = "agentId")]
     pub agent_id: String,
+    /// Show this branch's working copy (its unpublished changes, or what it runs). Omitted: main.
+    #[serde(rename = "branchId", default, skip_serializing_if = "Option::is_none")]
+    pub branch_id: Option<String>,
 }
 
 pub type RaizAgentsGetOutput = RaizAgent;
@@ -73035,6 +73761,12 @@ pub struct RaizAgentsUpdateInput {
     /// The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it.
     #[serde(rename = "workflow", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub workflow: Option<Option<RaizAgentWorkflow>>,
+    /// Change this candidate's content instead of main's. A candidate holds only content: its name, description, status, modality and the settings that take effect at once belong to the Agent (AGENT_BRANCH_FIELD).
+    #[serde(rename = "branchId", default, skip_serializing_if = "Option::is_none")]
+    pub branch_id: Option<String>,
+    /// Whether the change reaches conversations now (the default). `false` keeps it with the branch's other unpublished changes until `publishAgent`; the Agent's own fields (status, description, modality and the settings that take effect at once) still change now.
+    #[serde(rename = "publish", default, skip_serializing_if = "Option::is_none")]
+    pub publish: Option<bool>,
     /// With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content this update leaves the model reading, in which every case passed.
     #[serde(rename = "evalRunId", default, skip_serializing_if = "Option::is_none")]
     pub eval_run_id: Option<String>,
@@ -75249,6 +75981,8 @@ pub struct RaizChannelsUpdateInput {
     pub business_hours: Option<Option<RaizBusinessHours>>,
     #[serde(rename = "agentId", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub agent_id: Option<Option<String>>,
+    #[serde(rename = "branchId", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
+    pub branch_id: Option<Option<String>>,
     /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
     #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
     pub expected_version: Option<i64>,
@@ -77527,6 +78261,211 @@ pub struct RaizConversationsCountInput {
 
 pub type RaizConversationsCountOutput = RaizConversationCount;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizConversationsCreateInputVoiceChannelType {
+    #[serde(rename = "voice")]
+    Voice,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizConversationsCreateInputVoiceSettingsVoiceLlm {
+    #[serde(rename = "arbolito/agile")]
+    ArbolitoAgile,
+    #[serde(rename = "arbolito/balanced")]
+    ArbolitoBalanced,
+    #[serde(rename = "arbolito/advanced")]
+    ArbolitoAdvanced,
+    #[serde(rename = "arbolito/top")]
+    ArbolitoTop,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizConversationsCreateInputVoiceSettingsVoice {
+    /// Names and terms the transcriber should favor (people, places, products).
+    #[serde(rename = "keywords", default, skip_serializing_if = "Option::is_none")]
+    pub keywords: Option<Vec<String>>,
+    /// The tier the Agent thinks with on this call. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents.
+    #[serde(rename = "llm", default, skip_serializing_if = "Option::is_none")]
+    pub llm: Option<RaizConversationsCreateInputVoiceSettingsVoiceLlm>,
+    /// Hard limit of this call.
+    #[serde(rename = "maxDurationSeconds", default, skip_serializing_if = "Option::is_none")]
+    pub max_duration_seconds: Option<i64>,
+    #[serde(rename = "similarityBoost", default, skip_serializing_if = "Option::is_none")]
+    pub similarity_boost: Option<f64>,
+    #[serde(rename = "speed", default, skip_serializing_if = "Option::is_none")]
+    pub speed: Option<f64>,
+    #[serde(rename = "stability", default, skip_serializing_if = "Option::is_none")]
+    pub stability: Option<f64>,
+    /// A voice from `listVoices`.
+    #[serde(rename = "voiceId", default, skip_serializing_if = "Option::is_none")]
+    pub voice_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizConversationsCreateInputVoiceSettings {
+    /// How the Agent sounds and thinks on this call, in the fields of its `settings.voice`. Each omitted field keeps the Agent's.
+    #[serde(rename = "voice", default, skip_serializing_if = "Option::is_none")]
+    pub voice: Option<RaizConversationsCreateInputVoiceSettingsVoice>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizConversationsCreateInputVoice {
+    /// The contact to reach. A merged duplicate's id reaches the survivor.
+    #[serde(rename = "contactId", default, skip_serializing_if = "Option::is_none")]
+    pub contact_id: Option<String>,
+    /// Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.
+    #[serde(rename = "to", default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    /// Agent id.
+    #[serde(rename = "agentId")]
+    pub agent_id: String,
+    /// The line to call from, by its id. Give this or `from`, not both. Default: the Agent's own line, then the platform's shared line (unless the organization turned it off).
+    #[serde(rename = "channelId", default, skip_serializing_if = "Option::is_none")]
+    pub channel_id: Option<String>,
+    #[serde(rename = "channelType")]
+    pub channel_type: RaizConversationsCreateInputVoiceChannelType,
+    /// What the Agent says first, for this call only.
+    #[serde(rename = "firstMessage", default, skip_serializing_if = "Option::is_none")]
+    pub first_message: Option<String>,
+    /// Instructions for this call only. The Agent reads them after its own, which stay in force.
+    #[serde(rename = "instructions", default, skip_serializing_if = "Option::is_none")]
+    pub instructions: Option<String>,
+    /// The number to call from, in E.164: one of the organization's voice lines (`listChannels`) or the platform's shared line. Give this or `channelId`, not both. Default: the Agent's own line, then the shared line (unless the organization turned it off).
+    #[serde(rename = "from", default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// The language the Agent speaks and understands on this call, as a BCP 47 tag. Omitted: the Agent's.
+    #[serde(rename = "language", default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    /// Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again.
+    #[serde(rename = "metadata", default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<std::collections::BTreeMap<String, String>>,
+    /// What this call changes of the Agent's `settings`.
+    #[serde(rename = "settings", default, skip_serializing_if = "Option::is_none")]
+    pub settings: Option<RaizConversationsCreateInputVoiceSettings>,
+    /// Values for the variables the Agent's prompt references, for this call.
+    #[serde(rename = "variables", default, skip_serializing_if = "Option::is_none")]
+    pub variables: Option<std::collections::BTreeMap<String, String>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizConversationsCreateInputWhatsappChannelType {
+    #[serde(rename = "whatsapp")]
+    Whatsapp,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizConversationsCreateInputWhatsappTemplate {
+    /// The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other.
+    #[serde(rename = "header", default, skip_serializing_if = "Option::is_none")]
+    pub header: Option<RaizTemplateHeaderFile>,
+    #[serde(rename = "language")]
+    pub language: String,
+    #[serde(rename = "name")]
+    pub name: String,
+    /// Body parameters, in order.
+    #[serde(rename = "parameters", default, skip_serializing_if = "Option::is_none")]
+    pub parameters: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizConversationsCreateInputWhatsapp {
+    /// The contact to reach. A merged duplicate's id reaches the survivor.
+    #[serde(rename = "contactId", default, skip_serializing_if = "Option::is_none")]
+    pub contact_id: Option<String>,
+    /// Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.
+    #[serde(rename = "to", default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    /// Channel id.
+    #[serde(rename = "channelId")]
+    pub channel_id: String,
+    #[serde(rename = "channelType")]
+    pub channel_type: RaizConversationsCreateInputWhatsappChannelType,
+    /// What the Agent should know and do if the person replies (what the message is about, what each answer means, how to speak), as a campaign recipient's `instructions`. Kept with the conversation and never sent to the person.
+    #[serde(rename = "instructions", default, skip_serializing_if = "Option::is_none")]
+    pub instructions: Option<String>,
+    /// Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again.
+    #[serde(rename = "metadata", default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<std::collections::BTreeMap<String, String>>,
+    /// An approved template of the channel, with its body parameters and, when its header is a document, image or video, that file (`header`). Required unless the contact wrote in the last 24 hours (WhatsApp's customer-service window).
+    #[serde(rename = "template", default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<RaizConversationsCreateInputWhatsappTemplate>,
+    /// Free text; WhatsApp accepts it only inside the 24-hour window.
+    #[serde(rename = "text", default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// What the business knows about this person, by name (an appointment's date and its reference, say), as a campaign recipient's `variables`. Kept with the conversation and never sent to the person: the Agent reads them when the person replies, and does not ask for them again. They fill nothing in the message; its template's values are `template.parameters`.
+    #[serde(rename = "variables", default, skip_serializing_if = "Option::is_none")]
+    pub variables: Option<std::collections::BTreeMap<String, String>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizConversationsCreateInputWebChannelType {
+    #[serde(rename = "web")]
+    Web,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizConversationsCreateInputWebOrigin {
+    #[serde(rename = "test")]
+    Test,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizConversationsCreateInputWeb {
+    /// Agent id.
+    #[serde(rename = "agentId")]
+    pub agent_id: String,
+    #[serde(rename = "channelType")]
+    pub channel_type: RaizConversationsCreateInputWebChannelType,
+    /// Contact id.
+    #[serde(rename = "contactId", default, skip_serializing_if = "Option::is_none")]
+    pub contact_id: Option<String>,
+    /// Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.
+    #[serde(rename = "metadata", default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<std::collections::BTreeMap<String, String>>,
+    /// An isolated trial: business reads run normally; business writes are recorded as denied and never reach a provider. No contact memory is loaded. Required for a voice Agent, whose model reads that its writes went through so the whole flow can be followed.
+    #[serde(rename = "origin", default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<RaizConversationsCreateInputWebOrigin>,
+    /// Sample values for a voice Agent's text trial (`origin: test`). These fill the greeting and subsequent turns without contacting anyone.
+    #[serde(rename = "variables", default, skip_serializing_if = "Option::is_none")]
+    pub variables: Option<std::collections::BTreeMap<String, String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizConversationsCreateInputVariant4 {
+    /// The contact to reach. A merged duplicate's id reaches the survivor.
+    #[serde(rename = "contactId", default, skip_serializing_if = "Option::is_none")]
+    pub contact_id: Option<String>,
+    /// Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.
+    #[serde(rename = "to", default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    /// On WhatsApp, what the Agent should know and do if the person replies, as a campaign recipient's `instructions`: kept with the conversation and never sent to the person. On a call, added after the profile's instructions, for that call only.
+    #[serde(rename = "instructions", default, skip_serializing_if = "Option::is_none")]
+    pub instructions: Option<String>,
+    /// Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again.
+    #[serde(rename = "metadata", default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<std::collections::BTreeMap<String, String>>,
+    /// The communication profile that decides the channel, the Agent, the line, the template or the call's texts, and when contact may start.
+    #[serde(rename = "profileId")]
+    pub profile_id: String,
+    /// WhatsApp profiles whose template has a document, image or video header: the file shown in it, different on every send (an appointment's receipt). Refused by any other profile.
+    #[serde(rename = "templateHeader", default, skip_serializing_if = "Option::is_none")]
+    pub template_header: Option<RaizTemplateHeaderFile>,
+    /// Values for the `{{name}}` variables of the profile's template parameters (WhatsApp) or of the Agent's and the profile's texts (calls). On WhatsApp they are also kept with the conversation, never sent as such, for the Agent to read when the person replies, as a campaign recipient's `variables`.
+    #[serde(rename = "variables", default, skip_serializing_if = "Option::is_none")]
+    pub variables: Option<std::collections::BTreeMap<String, String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizConversationsCreateInput {
+    Voice(RaizConversationsCreateInputVoice),
+    Whatsapp(RaizConversationsCreateInputWhatsapp),
+    Web(RaizConversationsCreateInputWeb),
+    Variant4(RaizConversationsCreateInputVariant4),
+}
+
+pub type RaizConversationsCreateOutput = RaizConversation;
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct RaizConversationsDeleteInput {
     /// Conversation id.
@@ -78052,6 +78991,40 @@ pub struct RaizCreateAgentBody {
     pub modality: RaizCreateAgentBodyModality,
     #[serde(rename = "name")]
     pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizCreateAgentBranchBody {
+    /// Agent id.
+    #[serde(rename = "agentId")]
+    pub agent_id: String,
+    /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
+    #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
+    /// What the candidate tries, in a few words.
+    #[serde(rename = "name")]
+    pub name: String,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizCreateAgentBranchConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizCreateAgentBranchConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizCreateAgentBranchConflictFailure {
+    RaizAgentCandidateExistsFailure(RaizAgentCandidateExistsFailure),
+    RaizVersionConflictFailure(RaizVersionConflictFailure),
 }
 
 /// A failed answer.
@@ -78609,10 +79582,19 @@ pub enum RaizCreateChannelConflictFailure {
     RaizVoiceAgentNotReadyFailure(RaizVoiceAgentNotReadyFailure),
     RaizVoiceLineUnavailableFailure(RaizVoiceLineUnavailableFailure),
     RaizVoiceNumberInUseFailure(RaizVoiceNumberInUseFailure),
+    RaizAgentBranchBehindFailure(RaizAgentBranchBehindFailure),
+    RaizAgentBranchConflictFailure(RaizAgentBranchConflictFailure),
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentCandidateExistsFailure(RaizAgentCandidateExistsFailure),
+    RaizAgentDraftPendingFailure(RaizAgentDraftPendingFailure),
+    RaizAgentDraftStaleFailure(RaizAgentDraftStaleFailure),
+    RaizAgentSplitInvalidFailure(RaizAgentSplitInvalidFailure),
     RaizAgentInUseFailure(RaizAgentInUseFailure),
     RaizAgentModalityLockedFailure(RaizAgentModalityLockedFailure),
     RaizBulletinLimitReachedFailure(RaizBulletinLimitReachedFailure),
     RaizEvalCasesUnavailableFailure(RaizEvalCasesUnavailableFailure),
+    RaizEvalScenarioNameInUseFailure(RaizEvalScenarioNameInUseFailure),
+    RaizEvalScenariosUnavailableFailure(RaizEvalScenariosUnavailableFailure),
     RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
     RaizWidgetConflictFailure(RaizWidgetConflictFailure),
     RaizAddressInUseFailure(RaizAddressInUseFailure),
@@ -78827,8 +79809,10 @@ pub enum RaizCreateChannelUnprocessableContentFailure {
     RaizVoiceNumberNotOwnedFailure(RaizVoiceNumberNotOwnedFailure),
     RaizAgentProceduresInvalidFailure(RaizAgentProceduresInvalidFailure),
     RaizAgentWorkflowInvalidFailure(RaizAgentWorkflowInvalidFailure),
+    RaizAgentBranchFieldFailure(RaizAgentBranchFieldFailure),
     RaizAgentSettingsInvalidFailure(RaizAgentSettingsInvalidFailure),
     RaizBulletinPeriodInvalidFailure(RaizBulletinPeriodInvalidFailure),
+    RaizEvalSimulationUnsupportedFailure(RaizEvalSimulationUnsupportedFailure),
     RaizIntegrationProcedureUnavailableFailure(RaizIntegrationProcedureUnavailableFailure),
     RaizIntegrationToolUnavailableFailure(RaizIntegrationToolUnavailableFailure),
     RaizKnowledgeDocumentUnavailableFailure(RaizKnowledgeDocumentUnavailableFailure),
@@ -79223,10 +80207,19 @@ pub enum RaizCreateConversationConflictFailure {
     RaizVoiceAgentNotReadyFailure(RaizVoiceAgentNotReadyFailure),
     RaizVoiceLineUnavailableFailure(RaizVoiceLineUnavailableFailure),
     RaizVoiceNumberInUseFailure(RaizVoiceNumberInUseFailure),
+    RaizAgentBranchBehindFailure(RaizAgentBranchBehindFailure),
+    RaizAgentBranchConflictFailure(RaizAgentBranchConflictFailure),
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentCandidateExistsFailure(RaizAgentCandidateExistsFailure),
+    RaizAgentDraftPendingFailure(RaizAgentDraftPendingFailure),
+    RaizAgentDraftStaleFailure(RaizAgentDraftStaleFailure),
+    RaizAgentSplitInvalidFailure(RaizAgentSplitInvalidFailure),
     RaizAgentInUseFailure(RaizAgentInUseFailure),
     RaizAgentModalityLockedFailure(RaizAgentModalityLockedFailure),
     RaizBulletinLimitReachedFailure(RaizBulletinLimitReachedFailure),
     RaizEvalCasesUnavailableFailure(RaizEvalCasesUnavailableFailure),
+    RaizEvalScenarioNameInUseFailure(RaizEvalScenarioNameInUseFailure),
+    RaizEvalScenariosUnavailableFailure(RaizEvalScenariosUnavailableFailure),
     RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
     RaizWidgetConflictFailure(RaizWidgetConflictFailure),
     RaizAddressInUseFailure(RaizAddressInUseFailure),
@@ -79441,8 +80434,10 @@ pub enum RaizCreateConversationUnprocessableContentFailure {
     RaizVoiceNumberNotOwnedFailure(RaizVoiceNumberNotOwnedFailure),
     RaizAgentProceduresInvalidFailure(RaizAgentProceduresInvalidFailure),
     RaizAgentWorkflowInvalidFailure(RaizAgentWorkflowInvalidFailure),
+    RaizAgentBranchFieldFailure(RaizAgentBranchFieldFailure),
     RaizAgentSettingsInvalidFailure(RaizAgentSettingsInvalidFailure),
     RaizBulletinPeriodInvalidFailure(RaizBulletinPeriodInvalidFailure),
+    RaizEvalSimulationUnsupportedFailure(RaizEvalSimulationUnsupportedFailure),
     RaizIntegrationProcedureUnavailableFailure(RaizIntegrationProcedureUnavailableFailure),
     RaizIntegrationToolUnavailableFailure(RaizIntegrationToolUnavailableFailure),
     RaizKnowledgeDocumentUnavailableFailure(RaizKnowledgeDocumentUnavailableFailure),
@@ -79564,6 +80559,9 @@ pub struct RaizCreateDefinitionBody {
     /// The Agents that use the definition; empty for every Agent. In an update, the complete new set.
     #[serde(rename = "agentIds", default, skip_serializing_if = "Option::is_none")]
     pub agent_ids: Option<Vec<String>>,
+    /// For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds.
+    #[serde(rename = "decidesOutcome", default, skip_serializing_if = "Option::is_none")]
+    pub decides_outcome: Option<bool>,
     #[serde(rename = "description", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub description: Option<Option<String>>,
     #[serde(rename = "instructions", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
@@ -79720,7 +80718,7 @@ pub struct RaizCreateEvalRunBody {
     /// The Agent's kept cases to replay. Omitted: its 50 newest kept cases.
     #[serde(rename = "caseIds", default, skip_serializing_if = "Option::is_none")]
     pub case_ids: Option<Vec<String>>,
-    /// A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case. Send `true` to accept that cost.
+    /// A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case, charged to the organization. Send `true` to accept that cost.
     #[serde(rename = "confirmCost")]
     pub confirm_cost: serde_json::Value,
 }
@@ -80797,6 +81795,9 @@ pub struct RaizDefinition {
     /// An instant in RFC 3339 format, in UTC.
     #[serde(rename = "createdAt")]
     pub created_at: String,
+    /// For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds.
+    #[serde(rename = "decidesOutcome")]
+    pub decides_outcome: bool,
     #[serde(rename = "description")]
     pub description: Option<String>,
     /// Definition id.
@@ -81043,6 +82044,9 @@ pub struct RaizDefinitionsCreateInput {
     /// The Agents that use the definition; empty for every Agent. In an update, the complete new set.
     #[serde(rename = "agentIds", default, skip_serializing_if = "Option::is_none")]
     pub agent_ids: Option<Vec<String>>,
+    /// For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds.
+    #[serde(rename = "decidesOutcome", default, skip_serializing_if = "Option::is_none")]
+    pub decides_outcome: Option<bool>,
     #[serde(rename = "description", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub description: Option<Option<String>>,
     #[serde(rename = "instructions", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
@@ -81181,6 +82185,9 @@ pub struct RaizDefinitionsUpdateInput {
     /// The Agents that use the definition; empty for every Agent. In an update, the complete new set.
     #[serde(rename = "agentIds", default, skip_serializing_if = "Option::is_none")]
     pub agent_ids: Option<Vec<String>>,
+    /// For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds.
+    #[serde(rename = "decidesOutcome", default, skip_serializing_if = "Option::is_none")]
+    pub decides_outcome: Option<bool>,
     #[serde(rename = "description", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub description: Option<Option<String>>,
     #[serde(rename = "instructions", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
@@ -81216,6 +82223,34 @@ pub struct RaizDefinitionsUpdateInput {
 }
 
 pub type RaizDefinitionsUpdateOutput = RaizDefinition;
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizDeleteAgentBranchBody {
+    /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
+    #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizDeleteAgentBranchConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizDeleteAgentBranchConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizDeleteAgentBranchConflictFailure {
+    RaizInvalidStateFailure(RaizInvalidStateFailure),
+    RaizVersionConflictFailure(RaizVersionConflictFailure),
+}
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -81360,10 +82395,19 @@ pub enum RaizDeleteChannelConflictFailure {
     RaizVoiceAgentNotReadyFailure(RaizVoiceAgentNotReadyFailure),
     RaizVoiceLineUnavailableFailure(RaizVoiceLineUnavailableFailure),
     RaizVoiceNumberInUseFailure(RaizVoiceNumberInUseFailure),
+    RaizAgentBranchBehindFailure(RaizAgentBranchBehindFailure),
+    RaizAgentBranchConflictFailure(RaizAgentBranchConflictFailure),
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentCandidateExistsFailure(RaizAgentCandidateExistsFailure),
+    RaizAgentDraftPendingFailure(RaizAgentDraftPendingFailure),
+    RaizAgentDraftStaleFailure(RaizAgentDraftStaleFailure),
+    RaizAgentSplitInvalidFailure(RaizAgentSplitInvalidFailure),
     RaizAgentInUseFailure(RaizAgentInUseFailure),
     RaizAgentModalityLockedFailure(RaizAgentModalityLockedFailure),
     RaizBulletinLimitReachedFailure(RaizBulletinLimitReachedFailure),
     RaizEvalCasesUnavailableFailure(RaizEvalCasesUnavailableFailure),
+    RaizEvalScenarioNameInUseFailure(RaizEvalScenarioNameInUseFailure),
+    RaizEvalScenariosUnavailableFailure(RaizEvalScenariosUnavailableFailure),
     RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
     RaizWidgetConflictFailure(RaizWidgetConflictFailure),
     RaizAddressInUseFailure(RaizAddressInUseFailure),
@@ -81557,8 +82601,10 @@ pub enum RaizDeleteChannelUnprocessableContentFailure {
     RaizVoiceNumberNotOwnedFailure(RaizVoiceNumberNotOwnedFailure),
     RaizAgentProceduresInvalidFailure(RaizAgentProceduresInvalidFailure),
     RaizAgentWorkflowInvalidFailure(RaizAgentWorkflowInvalidFailure),
+    RaizAgentBranchFieldFailure(RaizAgentBranchFieldFailure),
     RaizAgentSettingsInvalidFailure(RaizAgentSettingsInvalidFailure),
     RaizBulletinPeriodInvalidFailure(RaizBulletinPeriodInvalidFailure),
+    RaizEvalSimulationUnsupportedFailure(RaizEvalSimulationUnsupportedFailure),
     RaizIntegrationProcedureUnavailableFailure(RaizIntegrationProcedureUnavailableFailure),
     RaizIntegrationToolUnavailableFailure(RaizIntegrationToolUnavailableFailure),
     RaizKnowledgeDocumentUnavailableFailure(RaizKnowledgeDocumentUnavailableFailure),
@@ -82118,6 +83164,25 @@ pub struct RaizEvalRunResultsItem {
     pub verdict: RaizEvalRunResultsItemVerdict,
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalRunScenarioResultsItem {
+    /// Conversations that could not be simulated or judged.
+    #[serde(rename = "errors")]
+    pub errors: i64,
+    #[serde(rename = "failed")]
+    pub failed: i64,
+    /// Conversations that proved nothing because the scenario fell short, not the Agent: a tool it had no answer for, or a criterion the judge could not decide.
+    #[serde(rename = "inconclusive")]
+    pub inconclusive: i64,
+    #[serde(rename = "passRate")]
+    pub pass_rate: Option<f64>,
+    #[serde(rename = "passed")]
+    pub passed: i64,
+    /// Evaluation scenario id.
+    #[serde(rename = "scenarioId")]
+    pub scenario_id: String,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizEvalRunStatus {
     #[serde(rename = "queued")]
@@ -82162,7 +83227,7 @@ pub struct RaizEvalRun {
     pub ended_at: Option<String>,
     #[serde(rename = "errorCode")]
     pub error_code: Option<String>,
-    /// Cases that could not be replayed or judged.
+    /// Cases that could not be replayed or judged, and simulated conversations that proved nothing (`error` or `inconclusive`).
     #[serde(rename = "errors")]
     pub errors: i64,
     #[serde(rename = "failed")]
@@ -82170,13 +83235,32 @@ pub struct RaizEvalRun {
     /// Evaluation run id.
     #[serde(rename = "id")]
     pub id: String,
+    #[serde(rename = "passRate")]
+    pub pass_rate: Option<f64>,
     #[serde(rename = "passed")]
     pub passed: i64,
     #[serde(rename = "results")]
     pub results: Vec<RaizEvalRunResultsItem>,
-    /// `queued` until the channel evaluator takes it (within a minute), `running` while cases are replayed (each result appears as it is judged), `completed` once every case has a result, `failed` when it could not continue.
+    /// The scenarios the run simulates, in order. Empty for a run that replays cases.
+    #[serde(rename = "scenarioIds")]
+    pub scenario_ids: Vec<String>,
+    /// How each scenario did so far: its conversations by verdict and its pass rate. A scenario appears once its first conversation ended.
+    #[serde(rename = "scenarioResults")]
+    pub scenario_results: Vec<RaizEvalRunScenarioResultsItem>,
+    /// `queued` until the channel evaluator takes it (within a minute), `running` while cases are replayed or conversations simulated (each result appears as it is judged), `completed` once every case has a result and every scenario its conversations, `failed` when it could not continue.
     #[serde(rename = "status")]
     pub status: RaizEvalRunStatus,
+    /// The run's simulated conversations, by scenario and then by trial, each with its transcript, checks and criteria. Present only when expanded.
+    #[serde(rename = "trialResults", default, skip_serializing_if = "Option::is_none")]
+    pub trial_results: Option<RaizEvalTrialResultPage>,
+    #[serde(rename = "tokenBudget")]
+    pub token_budget: Option<i64>,
+    /// Tokens the run's models read and wrote so far: the candidate's, the simulated contact's and the judge's.
+    #[serde(rename = "tokensUsed")]
+    pub tokens_used: i64,
+    /// Conversations simulated of each scenario.
+    #[serde(rename = "trials")]
+    pub trials: i64,
     /// An instant in RFC 3339 format, in UTC.
     #[serde(rename = "updatedAt")]
     pub updated_at: String,
@@ -82252,21 +83336,267 @@ pub struct RaizEvalRunsCreateInput {
     /// The Agent's kept cases to replay. Omitted: its 50 newest kept cases.
     #[serde(rename = "caseIds", default, skip_serializing_if = "Option::is_none")]
     pub case_ids: Option<Vec<String>>,
-    /// A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case. Send `true` to accept that cost.
+    /// A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case, charged to the organization. Send `true` to accept that cost.
     #[serde(rename = "confirmCost")]
     pub confirm_cost: serde_json::Value,
 }
 
 pub type RaizEvalRunsCreateOutput = RaizEvalRun;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalRunsGetInputTrialResultsDirection {
+    #[serde(rename = "forward")]
+    Forward,
+    #[serde(rename = "backward")]
+    Backward,
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct RaizEvalRunsGetInput {
     /// Evaluation run id.
     #[serde(rename = "evalRunId")]
     pub eval_run_id: String,
+    /// Related data to include, comma-separated: `trialResults`.
+    #[serde(rename = "expand", default, skip_serializing_if = "Option::is_none")]
+    pub expand: Option<String>,
+    /// Opaque cursor the `trialResults` expansion's pageInfo returned; omit it for its first page.
+    #[serde(rename = "trialResultsCursor", default, skip_serializing_if = "Option::is_none")]
+    pub trial_results_cursor: Option<String>,
+    /// Direction to traverse the `trialResults` expansion from the supplied cursor.
+    #[serde(rename = "trialResultsDirection", default, skip_serializing_if = "Option::is_none")]
+    pub trial_results_direction: Option<RaizEvalRunsGetInputTrialResultsDirection>,
+    /// Maximum `trialResults` items in one page. Defaults to 5.
+    #[serde(rename = "trialResultsLimit", default, skip_serializing_if = "Option::is_none")]
+    pub trial_results_limit: Option<i64>,
 }
 
 pub type RaizEvalRunsGetOutput = RaizEvalRun;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalScenarioNameInUseFailureCode {
+    #[serde(rename = "EVAL_SCENARIO_NAME_IN_USE")]
+    EVALSCENARIONAMEINUSE,
+}
+
+/// Another scenario of this Agent already has that name.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalScenarioNameInUseFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizEvalScenarioNameInUseFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalScenariosUnavailableFailureCode {
+    #[serde(rename = "EVAL_SCENARIOS_UNAVAILABLE")]
+    EVALSCENARIOSUNAVAILABLE,
+}
+
+/// The Agent has no active scenario to simulate, or a named scenario is not one of its active scenarios.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalScenariosUnavailableFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizEvalScenariosUnavailableFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalSimulationUnsupportedFailureCode {
+    #[serde(rename = "EVAL_SIMULATION_UNSUPPORTED")]
+    EVALSIMULATIONUNSUPPORTED,
+}
+
+/// Scenarios are simulated on text Agents only: a voice Agent's calls are not simulated yet.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalSimulationUnsupportedFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: RaizEvalSimulationUnsupportedFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalTrialResultPageDataItemConversationItemAgentCallsItem {
+    /// The Agent's policy refused the call: it never ran.
+    #[serde(rename = "blocked")]
+    pub blocked: bool,
+    #[serde(rename = "input")]
+    pub input: serde_json::Value,
+    #[serde(rename = "name")]
+    pub name: String,
+    /// What the call answered, as the scenario set it. A long value is clipped to its start.
+    #[serde(rename = "output")]
+    pub output: serde_json::Value,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalTrialResultPageDataItemConversationItemAgentGreeting {
+    /// It answered the contact's messages: the Agent wrote nothing in this turn.
+    #[serde(rename = "answered")]
+    pub answered: bool,
+    /// The greeting delivered in this turn. Omitted when one delivered earlier answered.
+    #[serde(rename = "text", default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalTrialResultPageDataItemConversationItemAgent {
+    /// The tools the Agent called in this turn, in order.
+    #[serde(rename = "calls")]
+    pub calls: Vec<RaizEvalTrialResultPageDataItemConversationItemAgentCallsItem>,
+    /// The titles of the options offered with the reply.
+    #[serde(rename = "choices")]
+    pub choices: Vec<String>,
+    /// The Agent ended the conversation.
+    #[serde(rename = "closed")]
+    pub closed: bool,
+    /// The Agent escalated the conversation to the team.
+    #[serde(rename = "escalated")]
+    pub escalated: bool,
+    /// The business's automatic greeting, when the opening rules sent or applied it in this turn.
+    #[serde(rename = "greeting", default, skip_serializing_if = "Option::is_none")]
+    pub greeting: Option<RaizEvalTrialResultPageDataItemConversationItemAgentGreeting>,
+    /// The Agent handed the conversation to a person.
+    #[serde(rename = "handedOff")]
+    pub handed_off: bool,
+    /// The reply as the contact would have read it.
+    #[serde(rename = "reply")]
+    pub reply: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalTrialResultPageDataItemConversationItem {
+    #[serde(rename = "agent")]
+    pub agent: RaizEvalTrialResultPageDataItemConversationItemAgent,
+    /// What the simulated contact wrote before this turn.
+    #[serde(rename = "contact")]
+    pub contact: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalTrialResultPageDataItemCriteriaItemVerdict {
+    #[serde(rename = "passed")]
+    Passed,
+    #[serde(rename = "failed")]
+    Failed,
+    #[serde(rename = "unknown")]
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalTrialResultPageDataItemCriteriaItem {
+    #[serde(rename = "id")]
+    pub id: String,
+    /// The judge's reasons.
+    #[serde(rename = "reasons")]
+    pub reasons: String,
+    #[serde(rename = "verdict")]
+    pub verdict: RaizEvalTrialResultPageDataItemCriteriaItemVerdict,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalTrialResultPageDataItemEnded {
+    #[serde(rename = "closed")]
+    Closed,
+    #[serde(rename = "contact_done")]
+    ContactDone,
+    #[serde(rename = "escalated")]
+    Escalated,
+    #[serde(rename = "handed_off")]
+    HandedOff,
+    #[serde(rename = "turn_limit")]
+    TurnLimit,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalTrialResultPageDataItemVerdict {
+    #[serde(rename = "passed")]
+    Passed,
+    #[serde(rename = "failed")]
+    Failed,
+    #[serde(rename = "inconclusive")]
+    Inconclusive,
+    #[serde(rename = "error")]
+    Error,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalTrialResultPageDataItem {
+    /// What the conversation failed of the scenario's `expect`, in words. Empty when every exact check held.
+    #[serde(rename = "checks")]
+    pub checks: Vec<String>,
+    #[serde(rename = "conversation")]
+    pub conversation: Option<Vec<RaizEvalTrialResultPageDataItemConversationItem>>,
+    /// An instant in RFC 3339 format, in UTC.
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    /// The judge's verdict on each of the scenario's criteria.
+    #[serde(rename = "criteria")]
+    pub criteria: Vec<RaizEvalTrialResultPageDataItemCriteriaItem>,
+    #[serde(rename = "ended")]
+    pub ended: Option<RaizEvalTrialResultPageDataItemEnded>,
+    #[serde(rename = "errorCode")]
+    pub error_code: Option<String>,
+    /// Evaluation scenario id.
+    #[serde(rename = "scenarioId")]
+    pub scenario_id: String,
+    /// Which of the scenario's conversations in this run, from 1.
+    #[serde(rename = "trial")]
+    pub trial: i64,
+    /// Tools the Agent called that the scenario had no answer for. Any makes the trial `inconclusive`.
+    #[serde(rename = "unsimulated")]
+    pub unsimulated: Vec<String>,
+    #[serde(rename = "usage")]
+    pub usage: Option<std::collections::BTreeMap<String, serde_json::Value>>,
+    /// `passed`: every exact check held and the judge passed every criterion. `failed`: a check or a criterion failed. `inconclusive`: the scenario fell short, so the conversation proves nothing. `error`: it could not be simulated or judged (`errorCode`).
+    #[serde(rename = "verdict")]
+    pub verdict: RaizEvalTrialResultPageDataItemVerdict,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizEvalTrialResultPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizEvalTrialResultPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<RaizEvalTrialResultPageDataItem>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: RaizEvalTrialResultPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizFactAuthor {
@@ -82563,6 +83893,27 @@ pub enum RaizGetAgentServiceUnavailableFailure {
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizGetAgentVersionServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizGetAgentVersionServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizGetAgentVersionServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    RaizIntegrationsUnavailableFailure(RaizIntegrationsUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct RaizGetCampaignBadRequestError {
     #[serde(rename = "success")]
     pub success: serde_json::Value,
@@ -82748,6 +84099,27 @@ pub struct RaizGetDefinitionServiceUnavailableError {
 pub enum RaizGetDefinitionServiceUnavailableFailure {
     UpstreamUnavailableFailure(UpstreamUnavailableFailure),
     RaizIntegrationsUnavailableFailure(RaizIntegrationsUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizGetEvalRunBadRequestError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizGetEvalRunBadRequestFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizGetEvalRunBadRequestFailure {
+    InvalidInputFailure(InvalidInputFailure),
+    RaizInvalidCursorFailure(RaizInvalidCursorFailure),
 }
 
 /// A failed answer.
@@ -83769,6 +85141,27 @@ pub struct RaizKnowledgeUpdateInput {
 }
 
 pub type RaizKnowledgeUpdateOutput = RaizKnowledgeDocument;
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizListAgentVersionsBadRequestError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizListAgentVersionsBadRequestFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizListAgentVersionsBadRequestFailure {
+    InvalidInputFailure(InvalidInputFailure),
+    RaizInvalidCursorFailure(RaizInvalidCursorFailure),
+}
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -85076,6 +86469,8 @@ pub struct RaizOrganizationSettingsDailyReport {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizOrganizationSettingsProductNoticesEventsItem {
+    #[serde(rename = "agent-candidate-stopped")]
+    AgentCandidateStopped,
     #[serde(rename = "agent-idle")]
     AgentIdle,
     #[serde(rename = "agent-live")]
@@ -85112,6 +86507,8 @@ pub enum RaizOrganizationSettingsProductNoticesEventsItem {
     TemplateApproved,
     #[serde(rename = "template-rejected")]
     TemplateRejected,
+    #[serde(rename = "tool-definition-changed")]
+    ToolDefinitionChanged,
     #[serde(rename = "weekly-summary")]
     WeeklySummary,
 }
@@ -85294,6 +86691,8 @@ pub struct RaizOrganizationUpdateInputSettingsDailyReport {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizOrganizationUpdateInputSettingsProductNoticesEventsItem {
+    #[serde(rename = "agent-candidate-stopped")]
+    AgentCandidateStopped,
     #[serde(rename = "agent-idle")]
     AgentIdle,
     #[serde(rename = "agent-live")]
@@ -85330,6 +86729,8 @@ pub enum RaizOrganizationUpdateInputSettingsProductNoticesEventsItem {
     TemplateApproved,
     #[serde(rename = "template-rejected")]
     TemplateRejected,
+    #[serde(rename = "tool-definition-changed")]
+    ToolDefinitionChanged,
     #[serde(rename = "weekly-summary")]
     WeeklySummary,
 }
@@ -85859,6 +87260,41 @@ pub struct RaizProfilesUpdateInput {
 
 pub type RaizProfilesUpdateOutput = RaizProfile;
 
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizPromoteAgentBranchBody {
+    /// With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content published, in which every case passed.
+    #[serde(rename = "evalRunId", default, skip_serializing_if = "Option::is_none")]
+    pub eval_run_id: Option<String>,
+    /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
+    #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizPromoteAgentBranchConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizPromoteAgentBranchConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizPromoteAgentBranchConflictFailure {
+    RaizAgentBranchBehindFailure(RaizAgentBranchBehindFailure),
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentDraftPendingFailure(RaizAgentDraftPendingFailure),
+    RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
+    RaizInvalidStateFailure(RaizInvalidStateFailure),
+    RaizVersionConflictFailure(RaizVersionConflictFailure),
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizProviderAccountExistsFailureCode {
     #[serde(rename = "PROVIDER_ACCOUNT_EXISTS")]
@@ -86033,6 +87469,219 @@ pub struct RaizProviderSecretUnavailableFailure {
     /// No fields.
     #[serde(rename = "data")]
     pub data: Empty,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizPublishAgentBody {
+    /// The branch to publish. Omitted: main.
+    #[serde(rename = "branchId", default, skip_serializing_if = "Option::is_none")]
+    pub branch_id: Option<String>,
+    /// With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content published, in which every case passed.
+    #[serde(rename = "evalRunId", default, skip_serializing_if = "Option::is_none")]
+    pub eval_run_id: Option<String>,
+    /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
+    #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizPublishAgentConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizPublishAgentConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizPublishAgentConflictFailure {
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentDraftStaleFailure(RaizAgentDraftStaleFailure),
+    RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
+    RaizVersionConflictFailure(RaizVersionConflictFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizPublishAgentServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizPublishAgentServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizPublishAgentServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    RaizVoiceUnavailableFailure(RaizVoiceUnavailableFailure),
+    RaizIntegrationsUnavailableFailure(RaizIntegrationsUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizPublishAgentUnprocessableContentError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizPublishAgentUnprocessableContentFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizPublishAgentUnprocessableContentFailure {
+    RaizAgentProceduresInvalidFailure(RaizAgentProceduresInvalidFailure),
+    RaizAgentWorkflowInvalidFailure(RaizAgentWorkflowInvalidFailure),
+    RaizAgentSettingsInvalidFailure(RaizAgentSettingsInvalidFailure),
+    RaizIntegrationProcedureUnavailableFailure(RaizIntegrationProcedureUnavailableFailure),
+    RaizIntegrationToolUnavailableFailure(RaizIntegrationToolUnavailableFailure),
+    RaizKnowledgeDocumentUnavailableFailure(RaizKnowledgeDocumentUnavailableFailure),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItemVariant1Take {
+    #[serde(rename = "candidate")]
+    Candidate,
+    #[serde(rename = "main")]
+    Main,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRebaseAgentBranchBodyResolutionsItemVariant1 {
+    #[serde(rename = "path")]
+    pub path: String,
+    #[serde(rename = "take")]
+    pub take: RaizRebaseAgentBranchBodyResolutionsItemVariant1Take,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItemInstructionsPath {
+    #[serde(rename = "/instructions")]
+    Instructions,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItemInstructionsTake {
+    #[serde(rename = "value")]
+    Value,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRebaseAgentBranchBodyResolutionsItemInstructions {
+    #[serde(rename = "path")]
+    pub path: RaizRebaseAgentBranchBodyResolutionsItemInstructionsPath,
+    #[serde(rename = "take")]
+    pub take: RaizRebaseAgentBranchBodyResolutionsItemInstructionsTake,
+    /// The text as it will read, without the conflict markers of a preview's `merged`.
+    #[serde(rename = "value")]
+    pub value: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItemNamePath {
+    #[serde(rename = "/name")]
+    Name,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItemNameTake {
+    #[serde(rename = "value")]
+    Value,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRebaseAgentBranchBodyResolutionsItemName {
+    #[serde(rename = "path")]
+    pub path: RaizRebaseAgentBranchBodyResolutionsItemNamePath,
+    #[serde(rename = "take")]
+    pub take: RaizRebaseAgentBranchBodyResolutionsItemNameTake,
+    /// The text as it will read, without the conflict markers of a preview's `merged`.
+    #[serde(rename = "value")]
+    pub value: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItemFirstMessagePath {
+    #[serde(rename = "/firstMessage")]
+    FirstMessage,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItemFirstMessageTake {
+    #[serde(rename = "value")]
+    Value,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRebaseAgentBranchBodyResolutionsItemFirstMessage {
+    #[serde(rename = "path")]
+    pub path: RaizRebaseAgentBranchBodyResolutionsItemFirstMessagePath,
+    #[serde(rename = "take")]
+    pub take: RaizRebaseAgentBranchBodyResolutionsItemFirstMessageTake,
+    /// The text as it will read, without the conflict markers of a preview's `merged`.
+    #[serde(rename = "value")]
+    pub value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizRebaseAgentBranchBodyResolutionsItem {
+    Variant1(RaizRebaseAgentBranchBodyResolutionsItemVariant1),
+    Instructions(RaizRebaseAgentBranchBodyResolutionsItemInstructions),
+    Name(RaizRebaseAgentBranchBodyResolutionsItemName),
+    FirstMessage(RaizRebaseAgentBranchBodyResolutionsItemFirstMessage),
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizRebaseAgentBranchBody {
+    /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
+    #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
+    /// Only show the result and its conflicts, writing nothing (the default writes the result as the candidate's unpublished changes).
+    #[serde(rename = "preview", default, skip_serializing_if = "Option::is_none")]
+    pub preview: Option<bool>,
+    /// How each conflict of a previous preview is settled: the candidate's value or main's; the instructions, the name and the greeting may also take a text of your own.
+    #[serde(rename = "resolutions", default, skip_serializing_if = "Option::is_none")]
+    pub resolutions: Option<Vec<RaizRebaseAgentBranchBodyResolutionsItem>>,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRebaseAgentBranchConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizRebaseAgentBranchConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizRebaseAgentBranchConflictFailure {
+    RaizAgentBranchConflictFailure(RaizAgentBranchConflictFailure),
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizInvalidStateFailure(RaizInvalidStateFailure),
+    RaizVersionConflictFailure(RaizVersionConflictFailure),
 }
 
 /// A failed answer.
@@ -86930,6 +88579,92 @@ pub struct RaizResourceNotFoundFailure {
     /// No fields.
     #[serde(rename = "data")]
     pub data: Empty,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizRestoreAgentVersionBody {
+    /// The branch whose working copy becomes this version. Omitted: the version's own branch while it is active, main otherwise.
+    #[serde(rename = "branchId", default, skip_serializing_if = "Option::is_none")]
+    pub branch_id: Option<String>,
+    /// With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content published, in which every case passed.
+    #[serde(rename = "evalRunId", default, skip_serializing_if = "Option::is_none")]
+    pub eval_run_id: Option<String>,
+    /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
+    #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
+    /// Publish it at once (a rollback). Omitted or false: it becomes the branch's unpublished changes, to review and `publishAgent`. Restoring what the branch runs discards its unpublished changes.
+    #[serde(rename = "publish", default, skip_serializing_if = "Option::is_none")]
+    pub publish: Option<bool>,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRestoreAgentVersionConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizRestoreAgentVersionConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizRestoreAgentVersionConflictFailure {
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentDraftStaleFailure(RaizAgentDraftStaleFailure),
+    RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
+    RaizVersionConflictFailure(RaizVersionConflictFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRestoreAgentVersionServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizRestoreAgentVersionServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizRestoreAgentVersionServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    RaizVoiceUnavailableFailure(RaizVoiceUnavailableFailure),
+    RaizIntegrationsUnavailableFailure(RaizIntegrationsUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizRestoreAgentVersionUnprocessableContentError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizRestoreAgentVersionUnprocessableContentFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizRestoreAgentVersionUnprocessableContentFailure {
+    RaizAgentProceduresInvalidFailure(RaizAgentProceduresInvalidFailure),
+    RaizAgentWorkflowInvalidFailure(RaizAgentWorkflowInvalidFailure),
+    RaizAgentSettingsInvalidFailure(RaizAgentSettingsInvalidFailure),
+    RaizIntegrationProcedureUnavailableFailure(RaizIntegrationProcedureUnavailableFailure),
+    RaizIntegrationToolUnavailableFailure(RaizIntegrationToolUnavailableFailure),
+    RaizKnowledgeDocumentUnavailableFailure(RaizKnowledgeDocumentUnavailableFailure),
 }
 
 /// A failed answer.
@@ -88599,6 +90334,12 @@ pub struct RaizUpdateAgentBody {
     /// The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it.
     #[serde(rename = "workflow", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub workflow: Option<Option<RaizAgentWorkflow>>,
+    /// Change this candidate's content instead of main's. A candidate holds only content: its name, description, status, modality and the settings that take effect at once belong to the Agent (AGENT_BRANCH_FIELD).
+    #[serde(rename = "branchId", default, skip_serializing_if = "Option::is_none")]
+    pub branch_id: Option<String>,
+    /// Whether the change reaches conversations now (the default). `false` keeps it with the branch's other unpublished changes until `publishAgent`; the Agent's own fields (status, description, modality and the settings that take effect at once) still change now.
+    #[serde(rename = "publish", default, skip_serializing_if = "Option::is_none")]
+    pub publish: Option<bool>,
     /// With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content this update leaves the model reading, in which every case passed.
     #[serde(rename = "evalRunId", default, skip_serializing_if = "Option::is_none")]
     pub eval_run_id: Option<String>,
@@ -88610,6 +90351,39 @@ pub struct RaizUpdateAgentBody {
     pub modality: Option<RaizUpdateAgentBodyModality>,
     #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizUpdateAgentBranchBody {
+    /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
+    #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
+    #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The complete set of contacts whose new conversations run this branch.
+    #[serde(rename = "pinnedContactIds", default, skip_serializing_if = "Option::is_none")]
+    pub pinned_contact_ids: Option<Vec<String>>,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizUpdateAgentBranchConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizUpdateAgentBranchConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizUpdateAgentBranchConflictFailure {
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizVersionConflictFailure(RaizVersionConflictFailure),
 }
 
 /// A failed answer.
@@ -88629,6 +90403,9 @@ pub struct RaizUpdateAgentConflictError {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum RaizUpdateAgentConflictFailure {
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentDraftPendingFailure(RaizAgentDraftPendingFailure),
+    RaizAgentDraftStaleFailure(RaizAgentDraftStaleFailure),
     RaizAgentInUseFailure(RaizAgentInUseFailure),
     RaizAgentModalityLockedFailure(RaizAgentModalityLockedFailure),
     RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
@@ -88676,6 +90453,7 @@ pub struct RaizUpdateAgentUnprocessableContentError {
 pub enum RaizUpdateAgentUnprocessableContentFailure {
     RaizAgentProceduresInvalidFailure(RaizAgentProceduresInvalidFailure),
     RaizAgentWorkflowInvalidFailure(RaizAgentWorkflowInvalidFailure),
+    RaizAgentBranchFieldFailure(RaizAgentBranchFieldFailure),
     RaizAgentSettingsInvalidFailure(RaizAgentSettingsInvalidFailure),
     RaizIntegrationProcedureUnavailableFailure(RaizIntegrationProcedureUnavailableFailure),
     RaizIntegrationToolUnavailableFailure(RaizIntegrationToolUnavailableFailure),
@@ -88983,6 +90761,8 @@ pub struct RaizUpdateChannelBody {
     pub business_hours: Option<Option<RaizBusinessHours>>,
     #[serde(rename = "agentId", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub agent_id: Option<Option<String>>,
+    #[serde(rename = "branchId", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
+    pub branch_id: Option<Option<String>>,
     /// The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.
     #[serde(rename = "expectedVersion", default, skip_serializing_if = "Option::is_none")]
     pub expected_version: Option<i64>,
@@ -89056,10 +90836,19 @@ pub enum RaizUpdateChannelConflictFailure {
     RaizVoiceAgentNotReadyFailure(RaizVoiceAgentNotReadyFailure),
     RaizVoiceLineUnavailableFailure(RaizVoiceLineUnavailableFailure),
     RaizVoiceNumberInUseFailure(RaizVoiceNumberInUseFailure),
+    RaizAgentBranchBehindFailure(RaizAgentBranchBehindFailure),
+    RaizAgentBranchConflictFailure(RaizAgentBranchConflictFailure),
+    RaizAgentBranchEndedFailure(RaizAgentBranchEndedFailure),
+    RaizAgentCandidateExistsFailure(RaizAgentCandidateExistsFailure),
+    RaizAgentDraftPendingFailure(RaizAgentDraftPendingFailure),
+    RaizAgentDraftStaleFailure(RaizAgentDraftStaleFailure),
+    RaizAgentSplitInvalidFailure(RaizAgentSplitInvalidFailure),
     RaizAgentInUseFailure(RaizAgentInUseFailure),
     RaizAgentModalityLockedFailure(RaizAgentModalityLockedFailure),
     RaizBulletinLimitReachedFailure(RaizBulletinLimitReachedFailure),
     RaizEvalCasesUnavailableFailure(RaizEvalCasesUnavailableFailure),
+    RaizEvalScenarioNameInUseFailure(RaizEvalScenarioNameInUseFailure),
+    RaizEvalScenariosUnavailableFailure(RaizEvalScenariosUnavailableFailure),
     RaizEvalGateUnmetFailure(RaizEvalGateUnmetFailure),
     RaizWidgetConflictFailure(RaizWidgetConflictFailure),
     RaizAddressInUseFailure(RaizAddressInUseFailure),
@@ -89274,8 +91063,10 @@ pub enum RaizUpdateChannelUnprocessableContentFailure {
     RaizVoiceNumberNotOwnedFailure(RaizVoiceNumberNotOwnedFailure),
     RaizAgentProceduresInvalidFailure(RaizAgentProceduresInvalidFailure),
     RaizAgentWorkflowInvalidFailure(RaizAgentWorkflowInvalidFailure),
+    RaizAgentBranchFieldFailure(RaizAgentBranchFieldFailure),
     RaizAgentSettingsInvalidFailure(RaizAgentSettingsInvalidFailure),
     RaizBulletinPeriodInvalidFailure(RaizBulletinPeriodInvalidFailure),
+    RaizEvalSimulationUnsupportedFailure(RaizEvalSimulationUnsupportedFailure),
     RaizIntegrationProcedureUnavailableFailure(RaizIntegrationProcedureUnavailableFailure),
     RaizIntegrationToolUnavailableFailure(RaizIntegrationToolUnavailableFailure),
     RaizKnowledgeDocumentUnavailableFailure(RaizKnowledgeDocumentUnavailableFailure),
@@ -89612,6 +91403,9 @@ pub struct RaizUpdateDefinitionBody {
     /// The Agents that use the definition; empty for every Agent. In an update, the complete new set.
     #[serde(rename = "agentIds", default, skip_serializing_if = "Option::is_none")]
     pub agent_ids: Option<Vec<String>>,
+    /// For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds.
+    #[serde(rename = "decidesOutcome", default, skip_serializing_if = "Option::is_none")]
+    pub decides_outcome: Option<bool>,
     #[serde(rename = "description", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
     pub description: Option<Option<String>>,
     #[serde(rename = "instructions", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
@@ -89856,6 +91650,8 @@ pub struct RaizUpdateOrganizationBodySettingsDailyReport {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizUpdateOrganizationBodySettingsProductNoticesEventsItem {
+    #[serde(rename = "agent-candidate-stopped")]
+    AgentCandidateStopped,
     #[serde(rename = "agent-idle")]
     AgentIdle,
     #[serde(rename = "agent-live")]
@@ -89892,6 +91688,8 @@ pub enum RaizUpdateOrganizationBodySettingsProductNoticesEventsItem {
     TemplateApproved,
     #[serde(rename = "template-rejected")]
     TemplateRejected,
+    #[serde(rename = "tool-definition-changed")]
+    ToolDefinitionChanged,
     #[serde(rename = "weekly-summary")]
     WeeklySummary,
 }

@@ -2,7 +2,7 @@
 use crate::{Effect, Operation, QueryKind};
 
 /// The platform release these operations come from.
-pub const RELEASE: &str = "1.20261127.145913";
+pub const RELEASE: &str = "1.20261129.193637";
 
 /// `account.apiKeys.create`: Create an API key
 pub const ACCOUNT_API_KEYS_CREATE: Operation = Operation {
@@ -1693,7 +1693,7 @@ pub const RAIZ_AGENTS_GET: Operation = Operation {
     method: "GET",
     path: "/v1/raiz/agents/{agentId}",
     path_field: Some("agentId"),
-    query: Some(&[]),
+    query: Some(&[("branchId", QueryKind::String)]),
     effect: Effect::Read,
     max_output_bytes: 1048576,
 };
@@ -2006,6 +2006,17 @@ pub const RAIZ_CONVERSATIONS_COUNT: Operation = Operation {
     max_output_bytes: 1048576,
 };
 
+/// `raiz.conversations.create`: Start a conversation
+pub const RAIZ_CONVERSATIONS_CREATE: Operation = Operation {
+    name: "raiz.conversations.create",
+    method: "POST",
+    path: "/v1/raiz/conversations",
+    path_field: None,
+    query: None,
+    effect: Effect::Write,
+    max_output_bytes: 1048576,
+};
+
 /// `raiz.conversations.delete`: Delete a conversation
 pub const RAIZ_CONVERSATIONS_DELETE: Operation = Operation {
     name: "raiz.conversations.delete",
@@ -2155,9 +2166,9 @@ pub const RAIZ_EVAL_RUNS_GET: Operation = Operation {
     method: "GET",
     path: "/v1/raiz/eval-runs/{evalRunId}",
     path_field: Some("evalRunId"),
-    query: Some(&[]),
+    query: Some(&[("expand", QueryKind::String), ("trialResultsCursor", QueryKind::String), ("trialResultsDirection", QueryKind::String), ("trialResultsLimit", QueryKind::Integer)]),
     effect: Effect::Read,
-    max_output_bytes: 2097152,
+    max_output_bytes: 12582912,
 };
 
 /// `raiz.facts.create`: Record a fact
