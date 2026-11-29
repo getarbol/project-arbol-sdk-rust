@@ -12,8 +12,9 @@
     "generate": "bun scripts/generate.ts openapi.json",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
-    "check:rust": "cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked",
-    "verify": "bun run typecheck && bun run test && bun run check:rust"
+    "check:rust": "cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings",
+    "verify": "bun run typecheck && bun run check:rust",
+    "verify:with-tests": "bun run verify && bun run test && cargo test --locked"
   },
   "devDependencies": {
     "@bytecodealliance/jco": "1.37.0",
