@@ -17,11 +17,11 @@
     "verify:with-tests": "bun run verify && bun run test && cargo test --locked"
   },
   "devDependencies": {
-    "@bytecodealliance/jco": "1.37.0",
+    "@bytecodealliance/jco": "1.42.0",
     "@cloudflare/forge": "file:./generation/vendor/forge",
-    "@types/bun": "^1.4.3",
-    "@types/node": "^26.0.0",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
     "typescript": "7.0.2"
   },
-  "packageManager": "bun@1.4.3"
+  "packageManager": "bun@1.4.5"
 }
