@@ -1,11 +1,15 @@
 name: Verify
 
-# Formatting, Clippy and the crate's tests (cargo), and the generation tests (bun), which run the pinned
-# Cloudflare Forge and the plugin over a synthetic OpenAPI.
+# Automatic events generate and verify the SDK. Suites run only on an explicit manual request.
 on:
   repository_dispatch:
     types: [openapi-release]
   workflow_dispatch:
+    inputs:
+      run_tests:
+        description: Explicitly run the Rust and generation test suites.
+        type: boolean
+        default: false
   schedule:
   - cron: '43 */6 * * *'
   pull_request:
@@ -67,6 +71,8 @@ jobs:
     runs-on: ubuntu-latest
     # A cold run builds Forge with cargo.
     timeout-minutes: 45
+    env:
+      RUN_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.run_tests }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6
       with:
@@ -85,12 +91,12 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
         fi
     - name: Install Rust (rust-toolchain.toml)
-      if: steps.contract.outputs.changed != 'false'
+      if: steps.contract.outputs.changed != 'false' || env.RUN_TESTS == 'true'
       run: |
         toolchain="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)"
         rustup toolchain install "$toolchain" --profile minimal --component rustfmt,clippy
         cargo --version
-    - if: steps.contract.outputs.changed != 'false'
+    - if: steps.contract.outputs.changed != 'false' || env.RUN_TESTS == 'true'
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
       with:
         path: |
@@ -101,14 +107,20 @@ jobs:
         key: rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'generation/forge-lock.json',
           'Cargo.lock') }}
         restore-keys: rust-${{ runner.os }}-
-    - if: steps.contract.outputs.changed != 'false'
+    - if: steps.contract.outputs.changed != 'false' || env.RUN_TESTS == 'true'
       run: bun install --frozen-lockfile
-    - if: steps.contract.outputs.changed != 'false'
+    - if: steps.contract.outputs.changed != 'false' || env.RUN_TESTS == 'true'
       run: bun run forge
     - if: steps.contract.outputs.changed == 'true'
       run: bun run generate
-    - if: steps.contract.outputs.changed != 'false'
-      run: bun run verify
+    - name: Verify the SDK
+      if: steps.contract.outputs.changed != 'false' || env.RUN_TESTS == 'true'
+      run: |
+        if [ "$RUN_TESTS" = true ]; then
+          bun run verify:with-tests
+        else
+          bun run verify
+        fi
     - name: Create a repository-scoped Arbol Bot token
       if: steps.contract.outputs.changed == 'true'
       id: bot

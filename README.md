@@ -6,7 +6,7 @@ The Arbol API over HTTPS for Rust services. Its types, operations and client met
 [`@arbol-ai/sdk`](https://www.npmjs.com/package/@arbol-ai/sdk) for TypeScript. It uses `reqwest` with
 rustls, `serde` and `thiserror`, runs on any Tokio runtime, and needs Rust 1.85 or newer.
 
-Arbol Bot regenerates the Git dependency after a deployed Gateway release changes the OpenAPI content hash. Generation, formatting, Clippy and the crate’s tests must pass before the bot publishes the commit. The workflow also reconciles the deployed specification every six hours.
+Arbol Bot regenerates the Git dependency after a deployed Gateway release changes the OpenAPI content hash. Generation, typechecking, formatting and Clippy must pass before the bot publishes the commit. The workflow also reconciles the deployed specification every six hours. The Rust and generation test suites require an explicit manual request.
 
 ## Install
 
@@ -91,14 +91,14 @@ remote references, and titles or descriptions that could leave the comments hold
 
 ## Regenerating
 
-Generation runs by hand. To move the crate to the OpenAPI the API serves now:
+To generate the crate locally from the deployed OpenAPI:
 
 ```sh
 bun install
 bun run forge       # build the pinned Cloudflare Forge with cargo into .forge/ (once)
 bun run openapi     # download https://api.getarbol.com/openapi.json
 bun run generate    # src/generated/ and Cargo.toml's [package.metadata.arbol.openapi] from openapi.json
-bun run verify      # typecheck, generation tests, cargo fmt --check, clippy -D warnings, cargo test
+bun run verify      # typecheck, cargo fmt --check and clippy -D warnings
 ```
 
 `bun run hash` prints the downloaded OpenAPI's content hash; when it equals the `sha256` Cargo.toml
