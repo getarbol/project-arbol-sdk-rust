@@ -1638,6 +1638,19 @@ impl<'a> OficlinicAffiliateTypesApi<'a> {
     }
 }
 
+/// `oficlinic.appointmentReport`
+#[derive(Debug, Clone, Copy)]
+pub struct OficlinicAppointmentReportApi<'a>(&'a Client);
+
+impl<'a> OficlinicAppointmentReportApi<'a> {
+    /// Get appointment report
+    ///
+    /// Inspect the column labels and table row count of one authorized appointment report for one date. Unrecognized column labels are null. Row count includes headings, repeated headings and totals. No patient values are returned.
+    pub async fn get(&self, input: &types::OficlinicAppointmentReportGetInput) -> Result<types::OficlinicAppointmentReportGetOutput, Error> {
+        self.0.call(&operations::OFICLINIC_APPOINTMENT_REPORT_GET, input).await
+    }
+}
+
 /// `oficlinic.appointments`
 #[derive(Debug, Clone, Copy)]
 pub struct OficlinicAppointmentsApi<'a>(&'a Client);
@@ -1914,6 +1927,19 @@ impl<'a> OficlinicRelationshipsApi<'a> {
     }
 }
 
+/// `oficlinic.reportCatalog`
+#[derive(Debug, Clone, Copy)]
+pub struct OficlinicReportCatalogApi<'a>(&'a Client);
+
+impl<'a> OficlinicReportCatalogApi<'a> {
+    /// Get report catalog
+    ///
+    /// List the e-Oficlinic Macroinformes modules, or supply a returned moduleId for its report names and codes permitted to the live staff profile. Catalog metadata only. Page with pageInfo.nextCursor.
+    pub async fn list(&self, input: &types::OficlinicReportCatalogListInput) -> Result<types::OficlinicReportCatalogListOutput, Error> {
+        self.0.call(&operations::OFICLINIC_REPORT_CATALOG_LIST, input).await
+    }
+}
+
 /// `oficlinic.salaryRanges`
 #[derive(Debug, Clone, Copy)]
 pub struct OficlinicSalaryRangesApi<'a>(&'a Client);
@@ -1974,6 +2000,10 @@ pub struct OficlinicApi<'a>(&'a Client);
 impl<'a> OficlinicApi<'a> {
     pub fn affiliate_types(&self) -> OficlinicAffiliateTypesApi<'a> {
         OficlinicAffiliateTypesApi(self.0)
+    }
+
+    pub fn appointment_report(&self) -> OficlinicAppointmentReportApi<'a> {
+        OficlinicAppointmentReportApi(self.0)
     }
 
     pub fn appointments(&self) -> OficlinicAppointmentsApi<'a> {
@@ -2046,6 +2076,10 @@ impl<'a> OficlinicApi<'a> {
 
     pub fn relationships(&self) -> OficlinicRelationshipsApi<'a> {
         OficlinicRelationshipsApi(self.0)
+    }
+
+    pub fn report_catalog(&self) -> OficlinicReportCatalogApi<'a> {
+        OficlinicReportCatalogApi(self.0)
     }
 
     pub fn salary_ranges(&self) -> OficlinicSalaryRangesApi<'a> {
@@ -2550,6 +2584,19 @@ impl<'a> RaizKnowledgeApi<'a> {
     }
 }
 
+/// `raiz.models`
+#[derive(Debug, Clone, Copy)]
+pub struct RaizModelsApi<'a>(&'a Client);
+
+impl<'a> RaizModelsApi<'a> {
+    /// List reply models
+    ///
+    /// List the versioned models available for WhatsApp and web replies. Use an id in settings.model or keep null to follow the default. A model recommended for voice can also be selected by id in settings.voice.llm. Credits depend on actual model usage and the organization's plan.
+    pub async fn list(&self, input: &types::RaizModelsListInput) -> Result<types::RaizModelsListOutput, Error> {
+        self.0.call(&operations::RAIZ_MODELS_LIST, input).await
+    }
+}
+
 /// `raiz.organization`
 #[derive(Debug, Clone, Copy)]
 pub struct RaizOrganizationApi<'a>(&'a Client);
@@ -2762,6 +2809,10 @@ impl<'a> RaizApi<'a> {
 
     pub fn knowledge(&self) -> RaizKnowledgeApi<'a> {
         RaizKnowledgeApi(self.0)
+    }
+
+    pub fn models(&self) -> RaizModelsApi<'a> {
+        RaizModelsApi(self.0)
     }
 
     pub fn organization(&self) -> RaizOrganizationApi<'a> {

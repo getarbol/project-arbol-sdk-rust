@@ -2,7 +2,7 @@
 use crate::{Effect, Operation, QueryKind};
 
 /// The platform release these operations come from.
-pub const RELEASE: &str = "1.20261129.193637";
+pub const RELEASE: &str = "1.20261130.41855";
 
 /// `account.apiKeys.create`: Create an API key
 pub const ACCOUNT_API_KEYS_CREATE: Operation = Operation {
@@ -1324,6 +1324,17 @@ pub const OFICLINIC_AFFILIATE_TYPES_LIST: Operation = Operation {
     max_output_bytes: 65536,
 };
 
+/// `oficlinic.appointmentReport.get`: Get appointment report
+pub const OFICLINIC_APPOINTMENT_REPORT_GET: Operation = Operation {
+    name: "oficlinic.appointmentReport.get",
+    method: "GET",
+    path: "/v1/oficlinic/appointment-report",
+    path_field: None,
+    query: Some(&[("connectionId", QueryKind::String), ("date", QueryKind::String), ("report", QueryKind::String)]),
+    effect: Effect::Read,
+    max_output_bytes: 65536,
+};
+
 /// `oficlinic.appointments.cancel`: Cancel an appointment
 pub const OFICLINIC_APPOINTMENTS_CANCEL: Operation = Operation {
     name: "oficlinic.appointments.cancel",
@@ -1584,6 +1595,17 @@ pub const OFICLINIC_RELATIONSHIPS_LIST: Operation = Operation {
     path: "/v1/oficlinic/relationships",
     path_field: None,
     query: Some(&[("connectionId", QueryKind::String), ("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer), ("agentMode", QueryKind::Boolean)]),
+    effect: Effect::Read,
+    max_output_bytes: 65536,
+};
+
+/// `oficlinic.reportCatalog.list`: Get report catalog
+pub const OFICLINIC_REPORT_CATALOG_LIST: Operation = Operation {
+    name: "oficlinic.reportCatalog.list",
+    method: "GET",
+    path: "/v1/oficlinic/report-catalog",
+    path_field: None,
+    query: Some(&[("connectionId", QueryKind::String), ("moduleId", QueryKind::String), ("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
     effect: Effect::Read,
     max_output_bytes: 65536,
 };
@@ -2245,6 +2267,17 @@ pub const RAIZ_KNOWLEDGE_UPDATE: Operation = Operation {
     path_field: Some("knowledgeDocumentId"),
     query: None,
     effect: Effect::Write,
+    max_output_bytes: 1048576,
+};
+
+/// `raiz.models.list`: List reply models
+pub const RAIZ_MODELS_LIST: Operation = Operation {
+    name: "raiz.models.list",
+    method: "GET",
+    path: "/v1/raiz/models",
+    path_field: None,
+    query: Some(&[("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
+    effect: Effect::Read,
     max_output_bytes: 1048576,
 };
 

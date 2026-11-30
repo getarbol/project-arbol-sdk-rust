@@ -334,6 +334,8 @@ pub enum AccountBillingBundlesItemFeature {
     AgendaUsers,
     #[serde(rename = "sms_messages")]
     SmsMessages,
+    #[serde(rename = "arbol_cost")]
+    ArbolCost,
     #[serde(rename = "agenda_plan")]
     AgendaPlan,
     #[serde(rename = "support_fee")]
@@ -489,6 +491,8 @@ pub enum AccountBillingPlanRatesItemFeature {
     AgendaUsers,
     #[serde(rename = "sms_messages")]
     SmsMessages,
+    #[serde(rename = "arbol_cost")]
+    ArbolCost,
     #[serde(rename = "agenda_plan")]
     AgendaPlan,
     #[serde(rename = "support_fee")]
@@ -4168,6 +4172,8 @@ pub enum AccountUsageFeatureFeature {
     AgendaUsers,
     #[serde(rename = "sms_messages")]
     SmsMessages,
+    #[serde(rename = "arbol_cost")]
+    ArbolCost,
     #[serde(rename = "agenda_plan")]
     AgendaPlan,
     #[serde(rename = "support_fee")]
@@ -61493,6 +61499,115 @@ pub struct OficlinicAppointmentPage {
     pub page_info: PageInfo,
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentReportAppointmentsSiteMentions {
+    #[serde(rename = "ibague")]
+    pub ibague: i64,
+    #[serde(rename = "espinal")]
+    pub espinal: i64,
+    #[serde(rename = "honda")]
+    pub honda: i64,
+    #[serde(rename = "girardot")]
+    pub girardot: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentReportAppointments {
+    #[serde(rename = "distinctCas")]
+    pub distinct_cas: i64,
+    #[serde(rename = "withPhone")]
+    pub with_phone: i64,
+    #[serde(rename = "withSingleColombianMobile")]
+    pub with_single_colombian_mobile: i64,
+    #[serde(rename = "mentioningWhatsAppInNotes")]
+    pub mentioning_whats_app_in_notes: i64,
+    #[serde(rename = "siteMentions")]
+    pub site_mentions: OficlinicAppointmentReportAppointmentsSiteMentions,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicAppointmentReportReport {
+    #[serde(rename = "agendaDetail")]
+    AgendaDetail,
+    #[serde(rename = "printedAgenda")]
+    PrintedAgenda,
+    #[serde(rename = "appointmentTiming")]
+    AppointmentTiming,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicAppointmentReportFormat {
+    #[serde(rename = "htmlTable")]
+    HtmlTable,
+    #[serde(rename = "webPage")]
+    WebPage,
+    #[serde(rename = "xmlWorkbook")]
+    XmlWorkbook,
+    #[serde(rename = "binaryWorkbook")]
+    BinaryWorkbook,
+    #[serde(rename = "pdf")]
+    Pdf,
+    #[serde(rename = "other")]
+    Other,
+    #[serde(rename = "notGranted")]
+    NotGranted,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentReport {
+    #[serde(rename = "appointments")]
+    pub appointments: Option<OficlinicAppointmentReportAppointments>,
+    #[serde(rename = "date")]
+    pub date: String,
+    #[serde(rename = "report")]
+    pub report: OficlinicAppointmentReportReport,
+    #[serde(rename = "format")]
+    pub format: OficlinicAppointmentReportFormat,
+    #[serde(rename = "headers")]
+    pub headers: Vec<Vec<Option<String>>>,
+    #[serde(rename = "rowCount")]
+    pub row_count: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicAppointmentReportGetInputReport {
+    #[serde(rename = "agendaDetail")]
+    AgendaDetail,
+    #[serde(rename = "printedAgenda")]
+    PrintedAgenda,
+    #[serde(rename = "appointmentTiming")]
+    AppointmentTiming,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentReportGetInput {
+    /// An Account connection id of the caller's organization.
+    #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
+    pub connection_id: Option<String>,
+    /// The date.
+    #[serde(rename = "date")]
+    pub date: String,
+    /// The report.
+    #[serde(rename = "report")]
+    pub report: OficlinicAppointmentReportGetInputReport,
+}
+
+pub type OficlinicAppointmentReportGetOutput = OficlinicAppointmentReport;
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentReportResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: OficlinicAppointmentReport,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum OficlinicAppointmentRescheduleStatus {
     #[serde(rename = "completed")]
@@ -63513,6 +63628,115 @@ pub struct OficlinicDailyRosterPageResponse {
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetAppointmentReportBadGatewayError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetAppointmentReportBadGatewayFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetAppointmentReportBadGatewayFailure {
+    OutcomeUnknownFailure(OutcomeUnknownFailure),
+    OficlinicSignInOutcomeUnknownFailure(OficlinicSignInOutcomeUnknownFailure),
+    ProviderProtocolChangedFailure(ProviderProtocolChangedFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetAppointmentReportConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetAppointmentReportConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetAppointmentReportConflictFailure {
+    OficlinicConnectionRequiredFailure(OficlinicConnectionRequiredFailure),
+    OficlinicConnectionNotActiveFailure(OficlinicConnectionNotActiveFailure),
+    OficlinicConnectionBusyFailure(OficlinicConnectionBusyFailure),
+    OficlinicReauthenticationRequiredFailure(OficlinicReauthenticationRequiredFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetAppointmentReportServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetAppointmentReportServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetAppointmentReportServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    ProviderUnavailableFailure(ProviderUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetAppointmentReportTooManyRequestsError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetAppointmentReportTooManyRequestsFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetAppointmentReportTooManyRequestsFailure {
+    RateLimitedFailure(RateLimitedFailure),
+    OficlinicLoginCoolingDownFailure(OficlinicLoginCoolingDownFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetAppointmentReportUnprocessableContentError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetAppointmentReportUnprocessableContentFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetAppointmentReportUnprocessableContentFailure {
+    CredentialsRejectedFailure(CredentialsRejectedFailure),
+    OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
+    OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicGetDailyRosterBadGatewayError {
     #[serde(rename = "success")]
     pub success: serde_json::Value,
@@ -63657,6 +63881,136 @@ pub struct OficlinicGetDailyRosterUnprocessableContentError {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OficlinicGetDailyRosterUnprocessableContentFailure {
+    CredentialsRejectedFailure(CredentialsRejectedFailure),
+    OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
+    OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetReportCatalogBadGatewayError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetReportCatalogBadGatewayFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetReportCatalogBadGatewayFailure {
+    OutcomeUnknownFailure(OutcomeUnknownFailure),
+    OficlinicSignInOutcomeUnknownFailure(OficlinicSignInOutcomeUnknownFailure),
+    ProviderProtocolChangedFailure(ProviderProtocolChangedFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetReportCatalogBadRequestError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetReportCatalogBadRequestFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetReportCatalogBadRequestFailure {
+    InvalidInputFailure(InvalidInputFailure),
+    OficlinicInvalidCursorFailure(OficlinicInvalidCursorFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetReportCatalogConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetReportCatalogConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetReportCatalogConflictFailure {
+    OficlinicConnectionRequiredFailure(OficlinicConnectionRequiredFailure),
+    OficlinicConnectionNotActiveFailure(OficlinicConnectionNotActiveFailure),
+    OficlinicConnectionBusyFailure(OficlinicConnectionBusyFailure),
+    OficlinicReauthenticationRequiredFailure(OficlinicReauthenticationRequiredFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetReportCatalogServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetReportCatalogServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetReportCatalogServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    ProviderUnavailableFailure(ProviderUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetReportCatalogTooManyRequestsError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetReportCatalogTooManyRequestsFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetReportCatalogTooManyRequestsFailure {
+    RateLimitedFailure(RateLimitedFailure),
+    OficlinicLoginCoolingDownFailure(OficlinicLoginCoolingDownFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicGetReportCatalogUnprocessableContentError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicGetReportCatalogUnprocessableContentFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicGetReportCatalogUnprocessableContentFailure {
     CredentialsRejectedFailure(CredentialsRejectedFailure),
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
@@ -68027,6 +68381,91 @@ pub struct OficlinicRelationshipsListInput {
 }
 
 pub type OficlinicRelationshipsListOutput = OficlinicListRelationshipsResult;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicReportCatalogItemKind {
+    #[serde(rename = "module")]
+    Module,
+    #[serde(rename = "report")]
+    Report,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicReportCatalogItem {
+    /// The relative PHP file offered by the picker, with no query or fragment.
+    #[serde(rename = "sourcePath")]
+    pub source_path: Option<String>,
+    #[serde(rename = "kind")]
+    pub kind: OficlinicReportCatalogItemKind,
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "fileName")]
+    pub file_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicReportCatalogListInputDirection {
+    #[serde(rename = "forward")]
+    Forward,
+    #[serde(rename = "backward")]
+    Backward,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicReportCatalogListInput {
+    /// An Account connection id of the caller's organization.
+    #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
+    pub connection_id: Option<String>,
+    /// A module id from this connection's report catalog.
+    #[serde(rename = "moduleId", default, skip_serializing_if = "Option::is_none")]
+    pub module_id: Option<String>,
+    /// An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.
+    #[serde(rename = "cursor", default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    /// Direction to traverse the stable keyset ordering from the supplied cursor.
+    #[serde(rename = "direction", default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<OficlinicReportCatalogListInputDirection>,
+    /// Maximum items returned in one page. Defaults to 50; larger reads require another cursor.
+    #[serde(rename = "limit", default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+}
+
+pub type OficlinicReportCatalogListOutput = OficlinicReportCatalogPage;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicReportCatalogPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicReportCatalogPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<OficlinicReportCatalogItem>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: OficlinicReportCatalogPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicReportCatalogPageResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: OficlinicReportCatalogPage,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -72555,6 +72994,22 @@ pub enum RaizAgentSettingsModel {
     ArbolitoAdvanced,
     #[serde(rename = "arbolito/top")]
     ArbolitoTop,
+    #[serde(rename = "openai/gpt-6-luna")]
+    OpenaiGpt6Luna,
+    #[serde(rename = "openai/gpt-6.1-sol")]
+    OpenaiGpt61Sol,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
+    #[serde(rename = "openai/gpt-6.1-terra")]
+    OpenaiGpt61Terra,
+    #[serde(rename = "anthropic/claude-opus-5-5")]
+    AnthropicClaudeOpus55,
+    #[serde(rename = "anthropic/claude-haiku-5-5")]
+    AnthropicClaudeHaiku55,
+    #[serde(rename = "anthropic/claude-sonnet-5-5")]
+    AnthropicClaudeSonnet55,
+    #[serde(rename = "anthropic/claude-sonnet-5")]
+    AnthropicClaudeSonnet5,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
@@ -72733,6 +73188,22 @@ pub enum RaizAgentSettingsInputModel {
     ArbolitoAdvanced,
     #[serde(rename = "arbolito/top")]
     ArbolitoTop,
+    #[serde(rename = "openai/gpt-6-luna")]
+    OpenaiGpt6Luna,
+    #[serde(rename = "openai/gpt-6.1-sol")]
+    OpenaiGpt61Sol,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
+    #[serde(rename = "openai/gpt-6.1-terra")]
+    OpenaiGpt61Terra,
+    #[serde(rename = "anthropic/claude-opus-5-5")]
+    AnthropicClaudeOpus55,
+    #[serde(rename = "anthropic/claude-haiku-5-5")]
+    AnthropicClaudeHaiku55,
+    #[serde(rename = "anthropic/claude-sonnet-5-5")]
+    AnthropicClaudeSonnet55,
+    #[serde(rename = "anthropic/claude-sonnet-5")]
+    AnthropicClaudeSonnet5,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
@@ -73303,6 +73774,8 @@ pub enum RaizAgentVoiceSettingsLlm {
     ArbolitoAdvanced,
     #[serde(rename = "arbolito/top")]
     ArbolitoTop,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
     #[serde(rename = "arbolito/voice-fast")]
     ArbolitoVoiceFast,
 }
@@ -80672,6 +81145,22 @@ pub enum RaizCreateEvalRunBodyCandidateModel {
     ArbolitoAdvanced,
     #[serde(rename = "arbolito/top")]
     ArbolitoTop,
+    #[serde(rename = "openai/gpt-6-luna")]
+    OpenaiGpt6Luna,
+    #[serde(rename = "openai/gpt-6.1-sol")]
+    OpenaiGpt61Sol,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
+    #[serde(rename = "openai/gpt-6.1-terra")]
+    OpenaiGpt61Terra,
+    #[serde(rename = "anthropic/claude-opus-5-5")]
+    AnthropicClaudeOpus55,
+    #[serde(rename = "anthropic/claude-haiku-5-5")]
+    AnthropicClaudeHaiku55,
+    #[serde(rename = "anthropic/claude-sonnet-5-5")]
+    AnthropicClaudeSonnet55,
+    #[serde(rename = "anthropic/claude-sonnet-5")]
+    AnthropicClaudeSonnet5,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -83290,6 +83779,22 @@ pub enum RaizEvalRunsCreateInputCandidateModel {
     ArbolitoAdvanced,
     #[serde(rename = "arbolito/top")]
     ArbolitoTop,
+    #[serde(rename = "openai/gpt-6-luna")]
+    OpenaiGpt6Luna,
+    #[serde(rename = "openai/gpt-6.1-sol")]
+    OpenaiGpt61Sol,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
+    #[serde(rename = "openai/gpt-6.1-terra")]
+    OpenaiGpt61Terra,
+    #[serde(rename = "anthropic/claude-opus-5-5")]
+    AnthropicClaudeOpus55,
+    #[serde(rename = "anthropic/claude-haiku-5-5")]
+    AnthropicClaudeHaiku55,
+    #[serde(rename = "anthropic/claude-sonnet-5-5")]
+    AnthropicClaudeSonnet55,
+    #[serde(rename = "anthropic/claude-sonnet-5")]
+    AnthropicClaudeSonnet5,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -85628,6 +86133,27 @@ pub enum RaizListKnowledgeDocumentsServiceUnavailableFailure {
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizListModelsBadRequestError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: RaizListModelsBadRequestFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum RaizListModelsBadRequestFailure {
+    InvalidInputFailure(InvalidInputFailure),
+    RaizInvalidCursorFailure(RaizInvalidCursorFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct RaizListProfilesBadRequestError {
     #[serde(rename = "success")]
     pub success: serde_json::Value,
@@ -85975,6 +86501,22 @@ pub enum RaizMessageGenerationModel {
     ArbolitoAdvanced,
     #[serde(rename = "arbolito/top")]
     ArbolitoTop,
+    #[serde(rename = "openai/gpt-6-luna")]
+    OpenaiGpt6Luna,
+    #[serde(rename = "openai/gpt-6.1-sol")]
+    OpenaiGpt61Sol,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
+    #[serde(rename = "openai/gpt-6.1-terra")]
+    OpenaiGpt61Terra,
+    #[serde(rename = "anthropic/claude-opus-5-5")]
+    AnthropicClaudeOpus55,
+    #[serde(rename = "anthropic/claude-haiku-5-5")]
+    AnthropicClaudeHaiku55,
+    #[serde(rename = "anthropic/claude-sonnet-5-5")]
+    AnthropicClaudeSonnet55,
+    #[serde(rename = "anthropic/claude-sonnet-5")]
+    AnthropicClaudeSonnet5,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -86436,6 +86978,29 @@ pub struct RaizMessageResponse {
     #[serde(rename = "metadata")]
     pub metadata: ResponseMetadata,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizModelsListInputDirection {
+    #[serde(rename = "forward")]
+    Forward,
+    #[serde(rename = "backward")]
+    Backward,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct RaizModelsListInput {
+    /// Opaque cursor returned by pageInfo; omit it to request the first page.
+    #[serde(rename = "cursor", default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    /// Direction to traverse the stable keyset ordering from the supplied cursor.
+    #[serde(rename = "direction", default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<RaizModelsListInputDirection>,
+    /// Maximum items returned in one page. Defaults to 25; larger reads require another cursor.
+    #[serde(rename = "limit", default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+}
+
+pub type RaizModelsListOutput = RaizReplyModelPage;
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct RaizOrganizationCapabilities {
@@ -87804,6 +88369,105 @@ pub struct RaizReplyInProgressFailure {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizReplyModelId {
+    #[serde(rename = "openai/gpt-6-luna")]
+    OpenaiGpt6Luna,
+    #[serde(rename = "openai/gpt-6.1-sol")]
+    OpenaiGpt61Sol,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
+    #[serde(rename = "openai/gpt-6.1-terra")]
+    OpenaiGpt61Terra,
+    #[serde(rename = "anthropic/claude-opus-5-5")]
+    AnthropicClaudeOpus55,
+    #[serde(rename = "anthropic/claude-haiku-5-5")]
+    AnthropicClaudeHaiku55,
+    #[serde(rename = "anthropic/claude-sonnet-5-5")]
+    AnthropicClaudeSonnet55,
+    #[serde(rename = "anthropic/claude-sonnet-5")]
+    AnthropicClaudeSonnet5,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizReplyModelReasoningEffortsItem {
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "low")]
+    Low,
+    #[serde(rename = "medium")]
+    Medium,
+    #[serde(rename = "high")]
+    High,
+    #[serde(rename = "xhigh")]
+    Xhigh,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizReplyModelRecommendedForItem {
+    #[serde(rename = "voice")]
+    Voice,
+    #[serde(rename = "whatsapp")]
+    Whatsapp,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizReplyModelStatus {
+    #[serde(rename = "available")]
+    Available,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizReplyModel {
+    #[serde(rename = "id")]
+    pub id: RaizReplyModelId,
+    #[serde(rename = "name")]
+    pub name: String,
+    #[serde(rename = "reasoningEfforts")]
+    pub reasoning_efforts: Vec<RaizReplyModelReasoningEffortsItem>,
+    #[serde(rename = "isDefault")]
+    pub is_default: bool,
+    /// Channels for which Arbol recommends this model.
+    #[serde(rename = "recommendedFor")]
+    pub recommended_for: Vec<RaizReplyModelRecommendedForItem>,
+    /// Selectable for text replies in this release.
+    #[serde(rename = "status")]
+    pub status: RaizReplyModelStatus,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum RaizReplyModelPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizReplyModelPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<RaizReplyModel>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: RaizReplyModelPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RaizReplyModelPageResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: RaizReplyModelPage,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RaizReportConversationsDailyName {
     #[serde(rename = "conversations_daily")]
     ConversationsDaily,
@@ -88349,6 +89013,22 @@ pub enum RaizReportUsageDailyRowsItemModel {
     ArbolitoAdvanced,
     #[serde(rename = "arbolito/top")]
     ArbolitoTop,
+    #[serde(rename = "openai/gpt-6-luna")]
+    OpenaiGpt6Luna,
+    #[serde(rename = "openai/gpt-6.1-sol")]
+    OpenaiGpt61Sol,
+    #[serde(rename = "openai/gpt-5.6-luna")]
+    OpenaiGpt56Luna,
+    #[serde(rename = "openai/gpt-6.1-terra")]
+    OpenaiGpt61Terra,
+    #[serde(rename = "anthropic/claude-opus-5-5")]
+    AnthropicClaudeOpus55,
+    #[serde(rename = "anthropic/claude-haiku-5-5")]
+    AnthropicClaudeHaiku55,
+    #[serde(rename = "anthropic/claude-sonnet-5-5")]
+    AnthropicClaudeSonnet55,
+    #[serde(rename = "anthropic/claude-sonnet-5")]
+    AnthropicClaudeSonnet5,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -88533,7 +89213,7 @@ pub struct RaizReportsGetInput {
     /// First day (`YYYY-MM-DD`) of a daily report. Default: 30 days ending on `to`.
     #[serde(rename = "from", default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
-    /// `conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model tier and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other.
+    /// `conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other.
     #[serde(rename = "name")]
     pub name: RaizReportsGetInputName,
     /// Last day (`YYYY-MM-DD`), inclusive, of a daily report. Default: today in the organization's time zone.
