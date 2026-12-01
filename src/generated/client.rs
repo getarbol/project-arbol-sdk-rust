@@ -1777,6 +1777,19 @@ impl<'a> OficlinicConnectionsApi<'a> {
     }
 }
 
+/// `oficlinic.consentForms`
+#[derive(Debug, Clone, Copy)]
+pub struct OficlinicConsentFormsApi<'a>(&'a Client);
+
+impl<'a> OficlinicConsentFormsApi<'a> {
+    /// List consent forms
+    ///
+    /// List consent form definitions offered by the organization's bound clinic login. A catalog entry identifies a form and supplies no evidence of any patient's signature or communication preferences.
+    pub async fn list(&self, input: &types::OficlinicConsentFormsListInput) -> Result<types::OficlinicConsentFormsListOutput, Error> {
+        self.0.call(&operations::OFICLINIC_CONSENT_FORMS_LIST, input).await
+    }
+}
+
 /// `oficlinic.dailyRoster`
 #[derive(Debug, Clone, Copy)]
 pub struct OficlinicDailyRosterApi<'a>(&'a Client);
@@ -2032,6 +2045,10 @@ impl<'a> OficlinicApi<'a> {
 
     pub fn connections(&self) -> OficlinicConnectionsApi<'a> {
         OficlinicConnectionsApi(self.0)
+    }
+
+    pub fn consent_forms(&self) -> OficlinicConsentFormsApi<'a> {
+        OficlinicConsentFormsApi(self.0)
     }
 
     pub fn daily_roster(&self) -> OficlinicDailyRosterApi<'a> {

@@ -2,7 +2,7 @@
 use crate::{Effect, Operation, QueryKind};
 
 /// The platform release these operations come from.
-pub const RELEASE: &str = "1.20261130.41855";
+pub const RELEASE: &str = "1.20261130.131600";
 
 /// `account.apiKeys.create`: Create an API key
 pub const ACCOUNT_API_KEYS_CREATE: Operation = Operation {
@@ -1463,6 +1463,17 @@ pub const OFICLINIC_CONNECTIONS_GET: Operation = Operation {
     path: "/v1/oficlinic/connections/{connectionId}",
     path_field: Some("connectionId"),
     query: Some(&[]),
+    effect: Effect::Read,
+    max_output_bytes: 65536,
+};
+
+/// `oficlinic.consentForms.list`: List consent forms
+pub const OFICLINIC_CONSENT_FORMS_LIST: Operation = Operation {
+    name: "oficlinic.consentForms.list",
+    method: "GET",
+    path: "/v1/oficlinic/consent-forms",
+    path_field: None,
+    query: Some(&[("connectionId", QueryKind::String), ("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
     effect: Effect::Read,
     max_output_bytes: 65536,
 };
