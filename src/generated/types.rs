@@ -63495,6 +63495,12 @@ pub struct OficlinicCreatePatientBody {
     /// The confirmed contact phone.
     #[serde(rename = "phone")]
     pub phone: String,
+    /// Another confirmed contact phone, when the patient gives one.
+    #[serde(rename = "secondaryPhone", default, skip_serializing_if = "Option::is_none")]
+    pub secondary_phone: Option<String>,
+    /// The confirmed contact e-mail, when the patient has one.
+    #[serde(rename = "email", default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
     /// The clinic-confirmed regime code.
     #[serde(rename = "regimeId")]
     pub regime_id: String,
@@ -67804,6 +67810,12 @@ pub struct OficlinicPatientsCreateInput {
     /// The confirmed contact phone.
     #[serde(rename = "phone")]
     pub phone: String,
+    /// Another confirmed contact phone, when the patient gives one.
+    #[serde(rename = "secondaryPhone", default, skip_serializing_if = "Option::is_none")]
+    pub secondary_phone: Option<String>,
+    /// The confirmed contact e-mail, when the patient has one.
+    #[serde(rename = "email", default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
     /// The clinic-confirmed regime code.
     #[serde(rename = "regimeId")]
     pub regime_id: String,
