@@ -47,25 +47,42 @@ pub struct AccountAccountNotConfiguredFailure {
     pub data: Empty,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountApiKeyIntegrationsVariant2 {
+    #[serde(rename = "all")]
+    All,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum AccountApiKeyIntegrations {
+    Variant1(Vec<String>),
+    Variant2(AccountApiKeyIntegrationsVariant2),
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountApiKey {
-    /// The machine application's client id.
+    /// The key's client id.
     #[serde(rename = "id")]
     pub id: String,
     #[serde(rename = "name")]
     pub name: String,
+    /// At most one role per product, as a person holds them, such as raiz:viewer. None: no product's.
+    #[serde(rename = "roles")]
+    pub roles: Vec<AccountApiKeyRole>,
+    /// The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none.
+    #[serde(rename = "integrations")]
+    pub integrations: AccountApiKeyIntegrations,
+    /// What its roles and integrations give today, in this organization.
     #[serde(rename = "scopes")]
     pub scopes: Vec<String>,
     #[serde(rename = "createdAt")]
-    pub created_at: Option<String>,
-    /// The UTC instant at which the key stops working. Null for a legacy key without a deadline.
+    pub created_at: String,
+    /// The UTC instant at which the key stops working.
     #[serde(rename = "expiresAt")]
-    pub expires_at: Option<String>,
+    pub expires_at: String,
     #[serde(rename = "createdBy")]
     pub created_by: Option<String>,
-    /// What the key may use per integration beyond its scopes; null: its scopes alone.
-    #[serde(rename = "restrictions")]
-    pub restrictions: Option<std::collections::BTreeMap<String, AccountApiKeyRestriction>>,
 }
 
 /// A failed answer.
@@ -139,24 +156,61 @@ pub struct AccountApiKeyPageResponse {
     pub metadata: ResponseMetadata,
 }
 
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AccountApiKeyRestriction {
-    /// The tools the key may call in this integration; null: every one its scopes admit.
-    #[serde(rename = "operations")]
-    pub operations: Option<Vec<String>>,
-    /// The organization's connections of this integration the key may use; null: all of them.
-    #[serde(rename = "connections")]
-    pub connections: Option<Vec<String>>,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountApiKeyRoleProduct {
+    #[serde(rename = "raiz")]
+    Raiz,
+    #[serde(rename = "agenda")]
+    Agenda,
+    #[serde(rename = "ambar")]
+    Ambar,
+    #[serde(rename = "account")]
+    Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AccountApiKeysCreateInputRestrictionsValue {
-    /// The tools the key may call in this integration; null: every one its scopes admit.
-    #[serde(rename = "operations")]
-    pub operations: Option<Vec<String>>,
-    /// The organization's connections of this integration the key may use; null: all of them.
-    #[serde(rename = "connections")]
-    pub connections: Option<Vec<String>>,
+pub struct AccountApiKeyRole {
+    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    #[serde(rename = "product")]
+    pub product: AccountApiKeyRoleProduct,
+    /// A role name, such as calendar:operator.
+    #[serde(rename = "role")]
+    pub role: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountApiKeysCreateInputRolesItemProduct {
+    #[serde(rename = "raiz")]
+    Raiz,
+    #[serde(rename = "agenda")]
+    Agenda,
+    #[serde(rename = "ambar")]
+    Ambar,
+    #[serde(rename = "account")]
+    Account,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountApiKeysCreateInputRolesItem {
+    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    #[serde(rename = "product")]
+    pub product: AccountApiKeysCreateInputRolesItemProduct,
+    /// A role name, such as calendar:operator.
+    #[serde(rename = "role")]
+    pub role: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountApiKeysCreateInputIntegrationsVariant2 {
+    #[serde(rename = "all")]
+    All,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum AccountApiKeysCreateInputIntegrations {
+    Variant1(Vec<String>),
+    Variant2(AccountApiKeysCreateInputIntegrationsVariant2),
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -164,14 +218,15 @@ pub struct AccountApiKeysCreateInput {
     /// What uses it, such as "Billing backend".
     #[serde(rename = "name")]
     pub name: String,
-    #[serde(rename = "scopes")]
-    pub scopes: Vec<String>,
+    /// At most one role per product, as a person holds them, such as raiz:viewer. None: no product's.
+    #[serde(rename = "roles")]
+    pub roles: Vec<AccountApiKeysCreateInputRolesItem>,
+    /// The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none.
+    #[serde(rename = "integrations")]
+    pub integrations: AccountApiKeysCreateInputIntegrations,
     /// Exclusive expiration instant, with timezone. Defaults to seven days from creation.
     #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
-    /// Per integration (sura, visoft, agenda): what the key may use there. An integration left out is decided by the key's scopes alone.
-    #[serde(rename = "restrictions", default, skip_serializing_if = "Option::is_none")]
-    pub restrictions: Option<std::collections::BTreeMap<String, AccountApiKeysCreateInputRestrictionsValue>>,
 }
 
 pub type AccountApiKeysCreateOutput = AccountIssuedApiKey;
@@ -1378,19 +1433,33 @@ pub struct AccountConsultIncludedRecordBodyInner {
 
 pub type AccountConsultIncludedRecordBody = AccountConsultIncludedRecordBodyInner;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountCreateApiKeyBodyIntegrationsVariant2 {
+    #[serde(rename = "all")]
+    All,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum AccountCreateApiKeyBodyIntegrations {
+    Variant1(Vec<String>),
+    Variant2(AccountCreateApiKeyBodyIntegrationsVariant2),
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountCreateApiKeyBody {
     /// What uses it, such as "Billing backend".
     #[serde(rename = "name")]
     pub name: String,
-    #[serde(rename = "scopes")]
-    pub scopes: Vec<String>,
+    /// At most one role per product, as a person holds them, such as raiz:viewer. None: no product's.
+    #[serde(rename = "roles")]
+    pub roles: Vec<AccountApiKeyRole>,
+    /// The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none.
+    #[serde(rename = "integrations")]
+    pub integrations: AccountCreateApiKeyBodyIntegrations,
     /// Exclusive expiration instant, with timezone. Defaults to seven days from creation.
     #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
-    /// Per integration (sura, visoft, agenda): what the key may use there. An integration left out is decided by the key's scopes alone.
-    #[serde(rename = "restrictions", default, skip_serializing_if = "Option::is_none")]
-    pub restrictions: Option<std::collections::BTreeMap<String, AccountApiKeyRestriction>>,
 }
 
 /// A failed answer.
@@ -1432,7 +1501,6 @@ pub struct AccountCreateApiKeyServiceUnavailableError {
 #[serde(untagged)]
 pub enum AccountCreateApiKeyServiceUnavailableFailure {
     UpstreamUnavailableFailure(UpstreamUnavailableFailure),
-    AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
     AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
 }
 
@@ -1876,7 +1944,6 @@ pub struct AccountDeleteApiKeyServiceUnavailableError {
 #[serde(untagged)]
 pub enum AccountDeleteApiKeyServiceUnavailableFailure {
     UpstreamUnavailableFailure(UpstreamUnavailableFailure),
-    AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
     AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
 }
 
@@ -2618,7 +2685,6 @@ pub struct AccountListApiKeysServiceUnavailableError {
 #[serde(untagged)]
 pub enum AccountListApiKeysServiceUnavailableFailure {
     UpstreamUnavailableFailure(UpstreamUnavailableFailure),
-    AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
     AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
 }
 
@@ -2690,6 +2756,28 @@ pub enum AccountListMembersServiceUnavailableFailure {
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountListMyProductsServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: AccountListMyProductsServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum AccountListMyProductsServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
+    AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountListOrganizationsServiceUnavailableError {
     #[serde(rename = "success")]
     pub success: serde_json::Value,
@@ -2712,13 +2800,13 @@ pub enum AccountListOrganizationsServiceUnavailableFailure {
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AccountListPermissionsServiceUnavailableError {
+pub struct AccountListProductMembersServiceUnavailableError {
     #[serde(rename = "success")]
     pub success: serde_json::Value,
     #[serde(rename = "data")]
     pub data: serde_json::Value,
     #[serde(rename = "error")]
-    pub error: AccountListPermissionsServiceUnavailableFailure,
+    pub error: AccountListProductMembersServiceUnavailableFailure,
     /// What every answer carries besides its data or error.
     #[serde(rename = "metadata")]
     pub metadata: ResponseMetadata,
@@ -2726,7 +2814,29 @@ pub struct AccountListPermissionsServiceUnavailableError {
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
-pub enum AccountListPermissionsServiceUnavailableFailure {
+pub enum AccountListProductMembersServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
+    AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountListProductsServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: AccountListProductsServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum AccountListProductsServiceUnavailableFailure {
     UpstreamUnavailableFailure(UpstreamUnavailableFailure),
     AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
     AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
@@ -3037,6 +3147,87 @@ pub struct AccountMembersUpdateInput {
 
 pub type AccountMembersUpdateOutput = AccountMember;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountMyProductId {
+    #[serde(rename = "raiz")]
+    Raiz,
+    #[serde(rename = "agenda")]
+    Agenda,
+    #[serde(rename = "ambar")]
+    Ambar,
+    #[serde(rename = "account")]
+    Account,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountMyProduct {
+    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    #[serde(rename = "id")]
+    pub id: AccountMyProductId,
+    /// The caller's roles in it.
+    #[serde(rename = "roles")]
+    pub roles: Vec<String>,
+    /// Whether the caller may change who has it.
+    #[serde(rename = "administers")]
+    pub administers: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountMyProductPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountMyProductPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<AccountMyProduct>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: AccountMyProductPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountMyProductPageResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: AccountMyProductPage,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountMyProductsListInputDirection {
+    #[serde(rename = "forward")]
+    Forward,
+    #[serde(rename = "backward")]
+    Backward,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct AccountMyProductsListInput {
+    /// Opaque cursor returned by pageInfo; omit it to request the first page.
+    #[serde(rename = "cursor", default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    /// Direction to traverse the stable keyset ordering from the supplied cursor.
+    #[serde(rename = "direction", default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<AccountMyProductsListInputDirection>,
+    /// Maximum items returned in one page. Defaults to 25; larger reads require another cursor.
+    #[serde(rename = "limit", default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+}
+
+pub type AccountMyProductsListOutput = AccountMyProductPage;
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountOrganization {
     #[serde(rename = "id")]
@@ -3081,6 +3272,67 @@ pub struct AccountOrganizationPageResponse {
     pub success: serde_json::Value,
     #[serde(rename = "data")]
     pub data: AccountOrganizationPage,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountOrganizationProductId {
+    #[serde(rename = "raiz")]
+    Raiz,
+    #[serde(rename = "agenda")]
+    Agenda,
+    #[serde(rename = "ambar")]
+    Ambar,
+    #[serde(rename = "account")]
+    Account,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountOrganizationProduct {
+    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    #[serde(rename = "id")]
+    pub id: AccountOrganizationProductId,
+    /// The roles an administrator may give in it, most access first.
+    #[serde(rename = "roles")]
+    pub roles: Vec<String>,
+    /// The members who hold one of its roles now.
+    #[serde(rename = "seatsInUse")]
+    pub seats_in_use: i64,
+    /// How many may hold one at once; null while the organization has no fixed limit.
+    #[serde(rename = "seatsAllowed")]
+    pub seats_allowed: Option<i64>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountOrganizationProductPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountOrganizationProductPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<AccountOrganizationProduct>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: AccountOrganizationProductPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountOrganizationProductPageResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: AccountOrganizationProductPage,
     #[serde(rename = "error")]
     pub error: serde_json::Value,
     /// What every answer carries besides its data or error.
@@ -3153,52 +3405,6 @@ pub type AccountPaymentMethodSetupsCreateInput = serde_json::Map<String, serde_j
 pub type AccountPaymentMethodSetupsCreateOutput = AccountPaymentMethodSetup;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum AccountPermissionGroup {
-    #[serde(rename = "raiz")]
-    Raiz,
-    #[serde(rename = "agenda")]
-    Agenda,
-    #[serde(rename = "ambar")]
-    Ambar,
-    #[serde(rename = "sura")]
-    Sura,
-    #[serde(rename = "visoft")]
-    Visoft,
-    #[serde(rename = "salud-total")]
-    SaludTotal,
-    #[serde(rename = "nueva-eps")]
-    NuevaEps,
-    #[serde(rename = "comfachoco")]
-    Comfachoco,
-    #[serde(rename = "oficlinic")]
-    Oficlinic,
-    #[serde(rename = "pijaos-salud")]
-    PijaosSalud,
-    #[serde(rename = "famisanar")]
-    Famisanar,
-    #[serde(rename = "sanitas")]
-    Sanitas,
-    #[serde(rename = "gmedic")]
-    Gmedic,
-    #[serde(rename = "account")]
-    Account,
-}
-
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AccountPermission {
-    #[serde(rename = "value")]
-    pub value: String,
-    #[serde(rename = "description")]
-    pub description: Option<String>,
-    /// The product or integration the permission belongs to.
-    #[serde(rename = "group")]
-    pub group: AccountPermissionGroup,
-    /// The caller holds it, so an API key they create may carry it.
-    #[serde(rename = "granted")]
-    pub granted: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum AccountPermissionNotGrantableFailureCode {
     #[serde(rename = "PERMISSION_NOT_GRANTABLE")]
     PERMISSIONNOTGRANTABLE,
@@ -3221,20 +3427,38 @@ pub struct AccountPermissionNotGrantableFailure {
     pub data: Empty,
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountProductMember {
+    #[serde(rename = "id")]
+    pub id: String,
+    #[serde(rename = "name")]
+    pub name: Option<String>,
+    #[serde(rename = "email")]
+    pub email: Option<String>,
+    #[serde(rename = "picture")]
+    pub picture: Option<String>,
+    /// A role name, such as calendar:operator.
+    #[serde(rename = "role")]
+    pub role: String,
+    /// The caller themselves.
+    #[serde(rename = "self")]
+    pub self_: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum AccountPermissionPageObject {
+pub enum AccountProductMemberPageObject {
     #[serde(rename = "list")]
     List,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AccountPermissionPage {
+pub struct AccountProductMemberPage {
     /// Items admitted by this resource contract within the verified organization.
     #[serde(rename = "data")]
-    pub data: Vec<AccountPermission>,
+    pub data: Vec<AccountProductMember>,
     /// Discriminator for a resource list response.
     #[serde(rename = "object")]
-    pub object: AccountPermissionPageObject,
+    pub object: AccountProductMemberPageObject,
     /// Opaque navigation cursors for this page’s stable keyset order.
     #[serde(rename = "pageInfo")]
     pub page_info: PageInfo,
@@ -3242,11 +3466,11 @@ pub struct AccountPermissionPage {
 
 /// A successful answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AccountPermissionPageResponse {
+pub struct AccountProductMemberPageResponse {
     #[serde(rename = "success")]
     pub success: serde_json::Value,
     #[serde(rename = "data")]
-    pub data: AccountPermissionPage,
+    pub data: AccountProductMemberPage,
     #[serde(rename = "error")]
     pub error: serde_json::Value,
     /// What every answer carries besides its data or error.
@@ -3255,27 +3479,30 @@ pub struct AccountPermissionPageResponse {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum AccountPermissionsListInputDirection {
+pub enum AccountProductMembersListInputDirection {
     #[serde(rename = "forward")]
     Forward,
     #[serde(rename = "backward")]
     Backward,
 }
 
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
-pub struct AccountPermissionsListInput {
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountProductMembersListInput {
     /// Opaque cursor returned by pageInfo; omit it to request the first page.
     #[serde(rename = "cursor", default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
     /// Direction to traverse the stable keyset ordering from the supplied cursor.
     #[serde(rename = "direction", default, skip_serializing_if = "Option::is_none")]
-    pub direction: Option<AccountPermissionsListInputDirection>,
+    pub direction: Option<AccountProductMembersListInputDirection>,
     /// Maximum items returned in one page. Defaults to 25; larger reads require another cursor.
     #[serde(rename = "limit", default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
+    /// The product: raiz, agenda, ambar or account.
+    #[serde(rename = "productId")]
+    pub product_id: String,
 }
 
-pub type AccountPermissionsListOutput = AccountPermissionPage;
+pub type AccountProductMembersListOutput = AccountProductMemberPage;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum AccountProductRoleProduct {
@@ -3367,6 +3594,29 @@ pub struct AccountProductRoleCatalogPageResponse {
     #[serde(rename = "metadata")]
     pub metadata: ResponseMetadata,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountProductsListInputDirection {
+    #[serde(rename = "forward")]
+    Forward,
+    #[serde(rename = "backward")]
+    Backward,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct AccountProductsListInput {
+    /// Opaque cursor returned by pageInfo; omit it to request the first page.
+    #[serde(rename = "cursor", default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    /// Direction to traverse the stable keyset ordering from the supplied cursor.
+    #[serde(rename = "direction", default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<AccountProductsListInputDirection>,
+    /// Maximum items returned in one page. Defaults to 25; larger reads require another cursor.
+    #[serde(rename = "limit", default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+}
+
+pub type AccountProductsListOutput = AccountOrganizationProductPage;
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountRefreshConnectionResult {
@@ -3481,6 +3731,27 @@ pub type AccountRolesListOutput = AccountProductRoleCatalogPage;
 
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountRotateApiKeyForbiddenError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: AccountRotateApiKeyForbiddenFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum AccountRotateApiKeyForbiddenFailure {
+    ForbiddenFailure(ForbiddenFailure),
+    AccountPermissionNotGrantableFailure(AccountPermissionNotGrantableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountRotateApiKeyServiceUnavailableError {
     #[serde(rename = "success")]
     pub success: serde_json::Value,
@@ -3497,7 +3768,6 @@ pub struct AccountRotateApiKeyServiceUnavailableError {
 #[serde(untagged)]
 pub enum AccountRotateApiKeyServiceUnavailableFailure {
     UpstreamUnavailableFailure(UpstreamUnavailableFailure),
-    AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
     AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
 }
 

@@ -85,7 +85,7 @@ pub struct AccountApiKeysApi<'a>(&'a Client);
 impl<'a> AccountApiKeysApi<'a> {
     /// Create an API key
     ///
-    /// Creates an API key for this organization with the chosen permissions, which must be ones the caller holds, and optionally restricted per integration to some of its tools and connections. Answers the key once.
+    /// Creates an API key for this organization with a role per product and the integrations it may use, as a person is given them. It never gives more than the caller holds. An operation a product adds later is covered when the key's role covers it. Answers the key once.
     pub async fn create(&self, input: &types::AccountApiKeysCreateInput) -> Result<types::AccountApiKeysCreateOutput, Error> {
         self.0.call(&operations::ACCOUNT_API_KEYS_CREATE, input).await
     }
@@ -99,14 +99,14 @@ impl<'a> AccountApiKeysApi<'a> {
 
     /// List the API keys
     ///
-    /// The organization's API keys with the permissions each carries. The keys themselves are never shown again.
+    /// The organization's API keys with the roles, integrations and permissions each holds. The keys themselves are never shown again.
     pub async fn list(&self, input: &types::AccountApiKeysListInput) -> Result<types::AccountApiKeysListOutput, Error> {
         self.0.call(&operations::ACCOUNT_API_KEYS_LIST, input).await
     }
 
     /// Rotate an API key
     ///
-    /// Gives the API key a new secret and answers the new key once. The old key stops working within about two minutes.
+    /// Gives the API key a new secret and answers the new key once. The old key can no longer obtain a token; a token it already obtained lasts until it expires, within ten minutes.
     pub async fn rotate(&self, input: &types::AccountApiKeysRotateInput) -> Result<types::AccountApiKeysRotateOutput, Error> {
         self.0.call(&operations::ACCOUNT_API_KEYS_ROTATE, input).await
     }
@@ -252,6 +252,19 @@ impl<'a> AccountMembersApi<'a> {
     }
 }
 
+/// `account.myProducts`
+#[derive(Debug, Clone, Copy)]
+pub struct AccountMyProductsApi<'a>(&'a Client);
+
+impl<'a> AccountMyProductsApi<'a> {
+    /// List my products
+    ///
+    /// The products the caller has in the current organization: those it has where they hold a role, with their roles there. A machine holds none.
+    pub async fn list(&self, input: &types::AccountMyProductsListInput) -> Result<types::AccountMyProductsListOutput, Error> {
+        self.0.call(&operations::ACCOUNT_MY_PRODUCTS_LIST, input).await
+    }
+}
+
 /// `account.organization`
 #[derive(Debug, Clone, Copy)]
 pub struct AccountOrganizationApi<'a>(&'a Client);
@@ -298,16 +311,29 @@ impl<'a> AccountPaymentMethodSetupsApi<'a> {
     }
 }
 
-/// `account.permissions`
+/// `account.productMembers`
 #[derive(Debug, Clone, Copy)]
-pub struct AccountPermissionsApi<'a>(&'a Client);
+pub struct AccountProductMembersApi<'a>(&'a Client);
 
-impl<'a> AccountPermissionsApi<'a> {
-    /// List the platform permissions
+impl<'a> AccountProductMembersApi<'a> {
+    /// List who has a product
     ///
-    /// Every permission an API key may carry, by product, and which of them the caller holds. A key never carries a permission its creator lacks.
-    pub async fn list(&self, input: &types::AccountPermissionsListInput) -> Result<types::AccountPermissionsListOutput, Error> {
-        self.0.call(&operations::ACCOUNT_PERMISSIONS_LIST, input).await
+    /// The members who hold one of the product's roles, with that role, by name.
+    pub async fn list(&self, input: &types::AccountProductMembersListInput) -> Result<types::AccountProductMembersListOutput, Error> {
+        self.0.call(&operations::ACCOUNT_PRODUCT_MEMBERS_LIST, input).await
+    }
+}
+
+/// `account.products`
+#[derive(Debug, Clone, Copy)]
+pub struct AccountProductsApi<'a>(&'a Client);
+
+impl<'a> AccountProductsApi<'a> {
+    /// List the products
+    ///
+    /// The organization's products, with the roles each one offers and how many members hold one of them.
+    pub async fn list(&self, input: &types::AccountProductsListInput) -> Result<types::AccountProductsListOutput, Error> {
+        self.0.call(&operations::ACCOUNT_PRODUCTS_LIST, input).await
     }
 }
 
@@ -433,6 +459,10 @@ impl<'a> AccountApi<'a> {
         AccountMembersApi(self.0)
     }
 
+    pub fn my_products(&self) -> AccountMyProductsApi<'a> {
+        AccountMyProductsApi(self.0)
+    }
+
     pub fn organization(&self) -> AccountOrganizationApi<'a> {
         AccountOrganizationApi(self.0)
     }
@@ -445,8 +475,12 @@ impl<'a> AccountApi<'a> {
         AccountPaymentMethodSetupsApi(self.0)
     }
 
-    pub fn permissions(&self) -> AccountPermissionsApi<'a> {
-        AccountPermissionsApi(self.0)
+    pub fn product_members(&self) -> AccountProductMembersApi<'a> {
+        AccountProductMembersApi(self.0)
+    }
+
+    pub fn products(&self) -> AccountProductsApi<'a> {
+        AccountProductsApi(self.0)
     }
 
     pub fn registry_installations(&self) -> AccountRegistryInstallationsApi<'a> {

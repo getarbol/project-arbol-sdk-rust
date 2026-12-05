@@ -2,7 +2,7 @@
 use crate::{Effect, Operation, QueryKind};
 
 /// The platform release these operations come from.
-pub const RELEASE: &str = "1.20261202.154023";
+pub const RELEASE: &str = "1.20261205.65641";
 
 /// `account.apiKeys.create`: Create an API key
 pub const ACCOUNT_API_KEYS_CREATE: Operation = Operation {
@@ -202,6 +202,17 @@ pub const ACCOUNT_MEMBERS_UPDATE: Operation = Operation {
     max_output_bytes: 262144,
 };
 
+/// `account.myProducts.list`: List my products
+pub const ACCOUNT_MY_PRODUCTS_LIST: Operation = Operation {
+    name: "account.myProducts.list",
+    method: "GET",
+    path: "/v1/account/my-products",
+    path_field: None,
+    query: Some(&[("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
+    effect: Effect::Read,
+    max_output_bytes: 262144,
+};
+
 /// `account.organization.get`: Get the current organization
 pub const ACCOUNT_ORGANIZATION_GET: Operation = Operation {
     name: "account.organization.get",
@@ -246,11 +257,22 @@ pub const ACCOUNT_PAYMENT_METHOD_SETUPS_CREATE: Operation = Operation {
     max_output_bytes: 262144,
 };
 
-/// `account.permissions.list`: List the platform permissions
-pub const ACCOUNT_PERMISSIONS_LIST: Operation = Operation {
-    name: "account.permissions.list",
+/// `account.productMembers.list`: List who has a product
+pub const ACCOUNT_PRODUCT_MEMBERS_LIST: Operation = Operation {
+    name: "account.productMembers.list",
     method: "GET",
-    path: "/v1/account/permissions",
+    path: "/v1/account/product-members",
+    path_field: None,
+    query: Some(&[("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer), ("productId", QueryKind::String)]),
+    effect: Effect::Read,
+    max_output_bytes: 262144,
+};
+
+/// `account.products.list`: List the products
+pub const ACCOUNT_PRODUCTS_LIST: Operation = Operation {
+    name: "account.products.list",
+    method: "GET",
+    path: "/v1/account/products",
     path_field: None,
     query: Some(&[("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
     effect: Effect::Read,
