@@ -2,7 +2,7 @@
 use crate::{Effect, Operation, QueryKind};
 
 /// The platform release these operations come from.
-pub const RELEASE: &str = "1.20261205.72357";
+pub const RELEASE: &str = "1.20261205.161134";
 
 /// `account.apiKeys.create`: Create an API key
 pub const ACCOUNT_API_KEYS_CREATE: Operation = Operation {
@@ -232,6 +232,17 @@ pub const ACCOUNT_ORGANIZATION_UPDATE: Operation = Operation {
     path_field: None,
     query: None,
     effect: Effect::Write,
+    max_output_bytes: 262144,
+};
+
+/// `account.organizationApps.list`: List the organization's own apps
+pub const ACCOUNT_ORGANIZATION_APPS_LIST: Operation = Operation {
+    name: "account.organizationApps.list",
+    method: "GET",
+    path: "/v1/account/organization-apps",
+    path_field: None,
+    query: Some(&[("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
+    effect: Effect::Read,
     max_output_bytes: 262144,
 };
 

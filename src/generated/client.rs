@@ -285,6 +285,19 @@ impl<'a> AccountOrganizationApi<'a> {
     }
 }
 
+/// `account.organizationApps`
+#[derive(Debug, Clone, Copy)]
+pub struct AccountOrganizationAppsApi<'a>(&'a Client);
+
+impl<'a> AccountOrganizationAppsApi<'a> {
+    /// List the organization's own apps
+    ///
+    /// The apps built for the current organization, by name: where each one opens, the APIs it calls and who signs in to it, which is every member of the organization.
+    pub async fn list(&self, input: &types::AccountOrganizationAppsListInput) -> Result<types::AccountOrganizationAppsListOutput, Error> {
+        self.0.call(&operations::ACCOUNT_ORGANIZATION_APPS_LIST, input).await
+    }
+}
+
 /// `account.organizations`
 #[derive(Debug, Clone, Copy)]
 pub struct AccountOrganizationsApi<'a>(&'a Client);
@@ -465,6 +478,10 @@ impl<'a> AccountApi<'a> {
 
     pub fn organization(&self) -> AccountOrganizationApi<'a> {
         AccountOrganizationApi(self.0)
+    }
+
+    pub fn organization_apps(&self) -> AccountOrganizationAppsApi<'a> {
+        AccountOrganizationAppsApi(self.0)
     }
 
     pub fn organizations(&self) -> AccountOrganizationsApi<'a> {
