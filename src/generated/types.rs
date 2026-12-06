@@ -3400,6 +3400,9 @@ pub struct AccountOrganizationProduct {
     /// The roles an administrator may give in it, most access first.
     #[serde(rename = "roles")]
     pub roles: Vec<String>,
+    /// The highest role Arbi may use for this product. Null disables its tools.
+    #[serde(rename = "arbiRole")]
+    pub arbi_role: Option<String>,
     /// The members who hold one of its roles now.
     #[serde(rename = "seatsInUse")]
     pub seats_in_use: i64,
@@ -3718,6 +3721,17 @@ pub struct AccountProductsListInput {
 }
 
 pub type AccountProductsListOutput = AccountOrganizationProductPage;
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountProductsUpdateInput {
+    /// The product: raiz, agenda, ambar or account.
+    #[serde(rename = "productId")]
+    pub product_id: String,
+    #[serde(rename = "arbiRole")]
+    pub arbi_role: Option<String>,
+}
+
+pub type AccountProductsUpdateOutput = AccountUpdateProductResult;
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountRefreshConnectionResult {
@@ -4498,6 +4512,69 @@ pub struct AccountUpdateMemberServiceUnavailableError {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum AccountUpdateMemberServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
+    AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountUpdateProductBody {
+    #[serde(rename = "arbiRole")]
+    pub arbi_role: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum AccountUpdateProductResultProductId {
+    #[serde(rename = "raiz")]
+    Raiz,
+    #[serde(rename = "agenda")]
+    Agenda,
+    #[serde(rename = "ambar")]
+    Ambar,
+    #[serde(rename = "account")]
+    Account,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountUpdateProductResult {
+    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    #[serde(rename = "productId")]
+    pub product_id: AccountUpdateProductResultProductId,
+    #[serde(rename = "arbiRole")]
+    pub arbi_role: Option<String>,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountUpdateProductResultResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: AccountUpdateProductResult,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AccountUpdateProductServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: AccountUpdateProductServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum AccountUpdateProductServiceUnavailableFailure {
     UpstreamUnavailableFailure(UpstreamUnavailableFailure),
     AccountAccountNotConfiguredFailure(AccountAccountNotConfiguredFailure),
     AccountIdentityUnavailableFailure(AccountIdentityUnavailableFailure),

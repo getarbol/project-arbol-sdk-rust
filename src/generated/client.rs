@@ -348,6 +348,13 @@ impl<'a> AccountProductsApi<'a> {
     pub async fn list(&self, input: &types::AccountProductsListInput) -> Result<types::AccountProductsListOutput, Error> {
         self.0.call(&operations::ACCOUNT_PRODUCTS_LIST, input).await
     }
+
+    /// Set Arbi's product role
+    ///
+    /// Set the highest role Arbi may use in this organization's product. A null role turns its tools off.
+    pub async fn update(&self, input: &types::AccountProductsUpdateInput) -> Result<types::AccountProductsUpdateOutput, Error> {
+        self.0.call(&operations::ACCOUNT_PRODUCTS_UPDATE, input).await
+    }
 }
 
 /// `account.registryInstallations`

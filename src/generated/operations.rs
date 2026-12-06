@@ -2,7 +2,7 @@
 use crate::{Effect, Operation, QueryKind};
 
 /// The platform release these operations come from.
-pub const RELEASE: &str = "1.20261206.73416";
+pub const RELEASE: &str = "1.20261206.82513";
 
 /// `account.apiKeys.create`: Create an API key
 pub const ACCOUNT_API_KEYS_CREATE: Operation = Operation {
@@ -287,6 +287,17 @@ pub const ACCOUNT_PRODUCTS_LIST: Operation = Operation {
     path_field: None,
     query: Some(&[("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
     effect: Effect::Read,
+    max_output_bytes: 262144,
+};
+
+/// `account.products.update`: Set Arbi's product role
+pub const ACCOUNT_PRODUCTS_UPDATE: Operation = Operation {
+    name: "account.products.update",
+    method: "PATCH",
+    path: "/v1/account/products/{productId}",
+    path_field: Some("productId"),
+    query: None,
+    effect: Effect::Write,
     max_output_bytes: 262144,
 };
 
