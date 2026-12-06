@@ -876,7 +876,7 @@ pub struct AgendaWaitlistApi<'a>(&'a Client);
 impl<'a> AgendaWaitlistApi<'a> {
     /// Create Waitlist Entry
     ///
-    /// An authenticated staff user records a consented waitlist request without sending or queuing messages, emails, offers or patient follow-ups. A repeat for the same patient, service and reason returns the existing open entry without changing it; use update with expectedVersion to amend it. Read the returned entry before claiming any preference was saved. This operation never books an appointment. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.
+    /// An authenticated staff user records a consented waitlist request without sending or queuing messages, emails, offers or patient follow-ups. A repeat for the same patient, service and reason returns the existing open entry without changing it; use update with expectedVersion to amend it. Read the returned entry before claiming any preference was saved. This operation never books an appointment. Requires a user login with agenda:member:write; service tokens and native agents cannot call it.
     pub async fn create(&self, input: &types::AgendaWaitlistCreateInput) -> Result<types::AgendaWaitlistCreateOutput, Error> {
         self.0.call(&operations::AGENDA_WAITLIST_CREATE, input).await
     }
@@ -897,7 +897,7 @@ impl<'a> AgendaWaitlistApi<'a> {
 
     /// Update Waitlist Entry
     ///
-    /// An authenticated staff user amends one existing waitlist entry with expectedVersion, preserving its ID, patient, service and queue position. Omitted preferences, professional, priority and appointment association are preserved. Send the complete consented date/time window when replacing preferences. Use resourceId:null only to clear the Agenda resource filter and retain any external or multiple-professional restriction explicitly in note. Sends and queues no messages, emails, offers or patient follow-ups and never changes a booking. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.
+    /// An authenticated staff user amends one existing waitlist entry with expectedVersion, preserving its ID, patient, service and queue position. Omitted preferences, professional, priority and appointment association are preserved. Send the complete consented date/time window when replacing preferences. Use resourceId:null only to clear the Agenda resource filter and retain any external or multiple-professional restriction explicitly in note. Sends and queues no messages, emails, offers or patient follow-ups and never changes a booking. Requires a user login with agenda:member:write; service tokens and native agents cannot call it.
     pub async fn update(&self, input: &types::AgendaWaitlistUpdateInput) -> Result<types::AgendaWaitlistUpdateOutput, Error> {
         self.0.call(&operations::AGENDA_WAITLIST_UPDATE, input).await
     }
