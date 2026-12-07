@@ -164,13 +164,17 @@ pub enum AccountApiKeyRoleProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountApiKeyRole {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountApiKeyRoleProduct,
     /// A role name, such as calendar:operator.
@@ -186,13 +190,17 @@ pub enum AccountApiKeysCreateInputRolesItemProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountApiKeysCreateInputRolesItem {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountApiKeysCreateInputRolesItemProduct,
     /// A role name, such as calendar:operator.
@@ -224,7 +232,7 @@ pub struct AccountApiKeysCreateInput {
     /// The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none.
     #[serde(rename = "integrations")]
     pub integrations: AccountApiKeysCreateInputIntegrations,
-    /// Exclusive expiration instant, with timezone. Defaults to seven days from creation.
+    /// Exclusive expiration instant, with timezone. Defaults to ninety days from creation.
     #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
 }
@@ -1457,7 +1465,7 @@ pub struct AccountCreateApiKeyBody {
     /// The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none.
     #[serde(rename = "integrations")]
     pub integrations: AccountCreateApiKeyBodyIntegrations,
-    /// Exclusive expiration instant, with timezone. Defaults to seven days from creation.
+    /// Exclusive expiration instant, with timezone. Defaults to ninety days from creation.
     #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
 }
@@ -1534,6 +1542,10 @@ pub enum AccountCreateInvitationBodyProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
@@ -1543,7 +1555,7 @@ pub struct AccountCreateInvitationBody {
     /// Who to invite: someone who does not have an Arbol account yet.
     #[serde(rename = "email")]
     pub email: String,
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountCreateInvitationBodyProduct,
     /// A role name, such as calendar:operator.
@@ -1625,6 +1637,10 @@ pub enum AccountCreateMemberBodyProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
@@ -1634,7 +1650,7 @@ pub struct AccountCreateMemberBody {
     /// The email of someone with an existing Arbol account, in this organization or another.
     #[serde(rename = "email")]
     pub email: String,
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountCreateMemberBodyProduct,
     /// A role name, such as calendar:operator.
@@ -1802,13 +1818,17 @@ pub enum AccountCurrentOrganizationApplicationsItemId {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountCurrentOrganizationApplicationsItem {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "id")]
     pub id: AccountCurrentOrganizationApplicationsItemId,
     /// Whether the organization has the product.
@@ -2415,6 +2435,10 @@ pub enum AccountInvitationsCreateInputProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
@@ -2424,7 +2448,7 @@ pub struct AccountInvitationsCreateInput {
     /// Who to invite: someone who does not have an Arbol account yet.
     #[serde(rename = "email")]
     pub email: String,
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountInvitationsCreateInputProduct,
     /// A role name, such as calendar:operator.
@@ -3090,6 +3114,10 @@ pub enum AccountMembersCreateInputProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
@@ -3099,7 +3127,7 @@ pub struct AccountMembersCreateInput {
     /// The email of someone with an existing Arbol account, in this organization or another.
     #[serde(rename = "email")]
     pub email: String,
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountMembersCreateInputProduct,
     /// A role name, such as calendar:operator.
@@ -3149,6 +3177,10 @@ pub enum AccountMembersUpdateInputProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
@@ -3158,7 +3190,7 @@ pub struct AccountMembersUpdateInput {
     /// The member's id, as members.list answers it.
     #[serde(rename = "memberId")]
     pub member_id: String,
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountMembersUpdateInputProduct,
     /// The role in this product; null removes their access to it.
@@ -3176,13 +3208,17 @@ pub enum AccountMyProductId {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountMyProduct {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "id")]
     pub id: AccountMyProductId,
     /// The caller's roles in it.
@@ -3388,13 +3424,17 @@ pub enum AccountOrganizationProductId {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountOrganizationProduct {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "id")]
     pub id: AccountOrganizationProductId,
     /// The roles an administrator may give in it, most access first.
@@ -3601,7 +3641,7 @@ pub struct AccountProductMembersListInput {
     /// Maximum items returned in one page. Defaults to 25; larger reads require another cursor.
     #[serde(rename = "limit", default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
-    /// The product: raiz, agenda, ambar or account.
+    /// A product whose team Account administers.
     #[serde(rename = "productId")]
     pub product_id: String,
 }
@@ -3616,13 +3656,17 @@ pub enum AccountProductRoleProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountProductRole {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountProductRoleProduct,
     /// A role name, such as calendar:operator.
@@ -3638,6 +3682,10 @@ pub enum AccountProductRoleCatalogId {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
@@ -3656,7 +3704,7 @@ pub struct AccountProductRoleCatalogRolesItem {
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountProductRoleCatalog {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "id")]
     pub id: AccountProductRoleCatalogId,
     /// Whether the caller may grant this product's roles.
@@ -3724,7 +3772,7 @@ pub type AccountProductsListOutput = AccountOrganizationProductPage;
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountProductsUpdateInput {
-    /// The product: raiz, agenda, ambar or account.
+    /// A product whose team Account administers.
     #[serde(rename = "productId")]
     pub product_id: String,
     #[serde(rename = "arbiRole")]
@@ -4437,13 +4485,17 @@ pub enum AccountUpdateMemberBodyProduct {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountUpdateMemberBody {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "product")]
     pub product: AccountUpdateMemberBodyProduct,
     /// The role in this product; null removes their access to it.
@@ -4531,13 +4583,17 @@ pub enum AccountUpdateProductResultProductId {
     Agenda,
     #[serde(rename = "ambar")]
     Ambar,
+    #[serde(rename = "folium")]
+    Folium,
+    #[serde(rename = "manglar")]
+    Manglar,
     #[serde(rename = "account")]
     Account,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AccountUpdateProductResult {
-    /// A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.
+    /// A product whose team Account administers.
     #[serde(rename = "productId")]
     pub product_id: AccountUpdateProductResultProductId,
     #[serde(rename = "arbiRole")]

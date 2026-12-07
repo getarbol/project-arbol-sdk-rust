@@ -185,7 +185,7 @@ pub struct AccountInvitationsApi<'a>(&'a Client);
 impl<'a> AccountInvitationsApi<'a> {
     /// Invite someone to a product
     ///
-    /// Invites someone without an Arbol account by email with a role in Raíz, Agenda, Ámbar or Account. The invitation email comes from the product's own application. Existing accounts receive access with `members.create` and sign in with their current password. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.
+    /// Invites someone without an Arbol account by email with a role in Raíz, Agenda, Ámbar, Folium or Account. The invitation email comes from the product's own application. Existing accounts receive access with `members.create` and sign in with their current password. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.
     pub async fn create(&self, input: &types::AccountInvitationsCreateInput) -> Result<types::AccountInvitationsCreateOutput, Error> {
         self.0.call(&operations::ACCOUNT_INVITATIONS_CREATE, input).await
     }
@@ -225,7 +225,7 @@ pub struct AccountMembersApi<'a>(&'a Client);
 impl<'a> AccountMembersApi<'a> {
     /// Give a member a role in a product
     ///
-    /// Gives someone with an existing Arbol account a role in Raíz, Agenda, Ámbar or Account, joining them to this organization when needed. They sign in with their current password. Someone without an account is invited with `invitations.create`. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.
+    /// Gives someone with an existing Arbol account a role in Raíz, Agenda, Ámbar, Folium or Account, joining them to this organization when needed. They sign in with their current password. Someone without an account is invited with `invitations.create`. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.
     pub async fn create(&self, input: &types::AccountMembersCreateInput) -> Result<types::AccountMembersCreateOutput, Error> {
         self.0.call(&operations::ACCOUNT_MEMBERS_CREATE, input).await
     }
@@ -239,14 +239,14 @@ impl<'a> AccountMembersApi<'a> {
 
     /// List the members
     ///
-    /// The organization's members with their roles in Raíz, Agenda, Ámbar and Account, by name.
+    /// The organization's members with their roles in Raíz, Agenda, Ámbar, Folium and Account, by name.
     pub async fn list(&self, input: &types::AccountMembersListInput) -> Result<types::AccountMembersListOutput, Error> {
         self.0.call(&operations::ACCOUNT_MEMBERS_LIST, input).await
     }
 
     /// Change someone's role in a product
     ///
-    /// Sets a member's role in Raíz, Agenda, Ámbar or Account, or removes their access to that product with null. Their other roles stay. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.
+    /// Sets a member's role in Raíz, Agenda, Ámbar, Folium or Account, or removes their access to that product with null. Their other roles stay. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.
     pub async fn update(&self, input: &types::AccountMembersUpdateInput) -> Result<types::AccountMembersUpdateOutput, Error> {
         self.0.call(&operations::ACCOUNT_MEMBERS_UPDATE, input).await
     }
@@ -2490,7 +2490,7 @@ impl<'a> RaizConversationsApi<'a> {
 
     /// Get a conversation
     ///
-    /// Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), `expand=recording` for a short-lived link to the call recording, and `expand=history` for the case's history: the handoff to the team, who took it or was given it, the return to the AI and the closing. `waitingOn` says who an open conversation waits for (the AI, the team or the contact) and `assigneeId` who has its case. Staff may also request `expand=diagnostics` for bounded live call-termination evidence; this additionally requires raiz:staff:operate and never changes the conversation. The `review-conversation` skill explains how to read and summarize one.
+    /// Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), `expand=recording` for a short-lived link to the call recording, and `expand=history` for the case's history: the handoff to the team, who took it or was given it, the return to the AI and the closing. `waitingOn` says who an open conversation waits for (the AI, the team or the contact) and `assigneeId` who has its case. The `review-conversation` skill explains how to read and summarize one.
     pub async fn get(&self, input: &types::RaizConversationsGetInput) -> Result<types::RaizConversationsGetOutput, Error> {
         self.0.call(&operations::RAIZ_CONVERSATIONS_GET, input).await
     }
