@@ -2,7 +2,7 @@
 use crate::{Effect, Operation, QueryKind};
 
 /// The platform release these operations come from.
-pub const RELEASE: &str = "1.20261209.143232";
+pub const RELEASE: &str = "1.20261210.210129";
 
 /// `account.apiKeys.create`: Create an API key
 pub const ACCOUNT_API_KEYS_CREATE: Operation = Operation {
@@ -1368,6 +1368,17 @@ pub const OFICLINIC_AFFILIATE_TYPES_LIST: Operation = Operation {
     max_output_bytes: 65536,
 };
 
+/// `oficlinic.appointmentContacts.list`: List appointment contacts
+pub const OFICLINIC_APPOINTMENT_CONTACTS_LIST: Operation = Operation {
+    name: "oficlinic.appointmentContacts.list",
+    method: "GET",
+    path: "/v1/oficlinic/appointment-contacts",
+    path_field: None,
+    query: Some(&[("connectionId", QueryKind::String), ("date", QueryKind::String), ("cursor", QueryKind::String), ("direction", QueryKind::String), ("limit", QueryKind::Integer)]),
+    effect: Effect::Read,
+    max_output_bytes: 65536,
+};
+
 /// `oficlinic.appointmentReport.get`: Get appointment report
 pub const OFICLINIC_APPOINTMENT_REPORT_GET: Operation = Operation {
     name: "oficlinic.appointmentReport.get",
@@ -1564,6 +1575,17 @@ pub const OFICLINIC_PATIENTS_LOOKUP: Operation = Operation {
     query: None,
     effect: Effect::Read,
     max_output_bytes: 8192,
+};
+
+/// `oficlinic.patients.update`: Update a patient's contact details
+pub const OFICLINIC_PATIENTS_UPDATE: Operation = Operation {
+    name: "oficlinic.patients.update",
+    method: "POST",
+    path: "/v1/oficlinic/patients/update",
+    path_field: None,
+    query: None,
+    effect: Effect::Write,
+    max_output_bytes: 65536,
 };
 
 /// `oficlinic.payerContracts.list`: List payer contracts

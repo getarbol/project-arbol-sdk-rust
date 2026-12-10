@@ -61916,6 +61916,105 @@ pub struct OficlinicAppointmentCancellation {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicAppointmentContactSite {
+    #[serde(rename = "ibague")]
+    Ibague,
+    #[serde(rename = "espinal")]
+    Espinal,
+    #[serde(rename = "honda")]
+    Honda,
+    #[serde(rename = "girardot")]
+    Girardot,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentContact {
+    /// The appointment's number (CAS) in e-Oficlinic.
+    #[serde(rename = "appointmentId")]
+    pub appointment_id: String,
+    /// When the appointment starts, in America/Bogota.
+    #[serde(rename = "startsAt")]
+    pub starts_at: String,
+    /// The clinic's office the export's location columns name; null when they name none, or more than one.
+    #[serde(rename = "site")]
+    pub site: Option<OficlinicAppointmentContactSite>,
+    /// The booked service as the export labels it; null when it has none.
+    #[serde(rename = "service")]
+    pub service: Option<String>,
+    /// The professional as the export names them; null when it names none.
+    #[serde(rename = "professional")]
+    pub professional: Option<String>,
+    /// How to greet the patient: the first given name and the first surname when the export has them apart, else its patient name as written. Null when it has neither.
+    #[serde(rename = "patientName")]
+    pub patient_name: Option<String>,
+    /// The first Colombian mobile number of the export's phone columns, in their order (the main phone before the others), as E.164. Null when they hold none.
+    #[serde(rename = "phone")]
+    pub phone: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicAppointmentContactPageObject {
+    #[serde(rename = "list")]
+    List,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentContactPage {
+    /// Items admitted by this resource contract within the verified organization.
+    #[serde(rename = "data")]
+    pub data: Vec<OficlinicAppointmentContact>,
+    /// Discriminator for a resource list response.
+    #[serde(rename = "object")]
+    pub object: OficlinicAppointmentContactPageObject,
+    /// Opaque navigation cursors for this page’s stable keyset order.
+    #[serde(rename = "pageInfo")]
+    pub page_info: PageInfo,
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentContactPageResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: OficlinicAppointmentContactPage,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicAppointmentContactsListInputDirection {
+    #[serde(rename = "forward")]
+    Forward,
+    #[serde(rename = "backward")]
+    Backward,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicAppointmentContactsListInput {
+    /// An Account connection id of the caller's organization.
+    #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
+    pub connection_id: Option<String>,
+    /// The appointment date in Colombia, as YYYY-MM-DD.
+    #[serde(rename = "date")]
+    pub date: String,
+    /// An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.
+    #[serde(rename = "cursor", default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    /// Direction to traverse the stable keyset ordering from the supplied cursor.
+    #[serde(rename = "direction", default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<OficlinicAppointmentContactsListInputDirection>,
+    /// Maximum items returned in one page. Defaults to 50; larger reads require another cursor.
+    #[serde(rename = "limit", default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+}
+
+pub type OficlinicAppointmentContactsListOutput = OficlinicAppointmentContactPage;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum OficlinicAppointmentNotCancellableFailureCode {
     #[serde(rename = "APPOINTMENT_NOT_CANCELLABLE")]
     APPOINTMENTNOTCANCELLABLE,
@@ -62155,12 +62254,6 @@ pub struct OficlinicAppointmentReschedule {
     pub previous_appointment: OficlinicAppointmentReschedulePreviousAppointment,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicAppointmentsCancelInputDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicAppointmentsCancelInputCancellation {
     /// Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.
@@ -62176,9 +62269,9 @@ pub struct OficlinicAppointmentsCancelInput {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicAppointmentsCancelInputDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -62199,12 +62292,6 @@ pub struct OficlinicAppointmentsCancelInput {
 }
 
 pub type OficlinicAppointmentsCancelOutput = OficlinicCancelAppointmentResult;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicAppointmentsCreateInputDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicAppointmentsCreateInputClassification {
@@ -62298,9 +62385,9 @@ pub struct OficlinicAppointmentsCreateInput {
     /// A slot id from search_booking_slots or list_booking_slots in the same flow.
     #[serde(rename = "slotId")]
     pub slot_id: String,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicAppointmentsCreateInputDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -62336,12 +62423,6 @@ pub struct OficlinicAppointmentsCreateInput {
 pub type OficlinicAppointmentsCreateOutput = OficlinicCreateAppointmentResult;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicAppointmentsLookupInputDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum OficlinicAppointmentsLookupInputStatus {
     #[serde(rename = "assigned")]
     Assigned,
@@ -62366,9 +62447,9 @@ pub struct OficlinicAppointmentsLookupInput {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicAppointmentsLookupInputDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -62390,12 +62471,6 @@ pub struct OficlinicAppointmentsLookupInput {
 }
 
 pub type OficlinicAppointmentsLookupOutput = OficlinicLookupAppointmentsResult;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicAppointmentsRescheduleInputDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicAppointmentsRescheduleInputClassification {
@@ -62499,9 +62574,9 @@ pub struct OficlinicAppointmentsRescheduleInput {
     /// A slot id from search_booking_slots or list_booking_slots in the same flow.
     #[serde(rename = "slotId")]
     pub slot_id: String,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicAppointmentsRescheduleInputDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -63079,12 +63154,6 @@ pub enum OficlinicCancelAppointmentBadGatewayFailure {
     OficlinicPatientRecordMismatchFailure(OficlinicPatientRecordMismatchFailure),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicCancelAppointmentBodyDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicCancelAppointmentBodyCancellation {
     /// Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.
@@ -63100,9 +63169,9 @@ pub struct OficlinicCancelAppointmentBody {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicCancelAppointmentBodyDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -63252,6 +63321,7 @@ pub enum OficlinicCancelAppointmentUnprocessableContentFailure {
     CredentialsRejectedFailure(CredentialsRejectedFailure),
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+    OficlinicDocumentTypeNotListedFailure(OficlinicDocumentTypeNotListedFailure),
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -63657,12 +63727,6 @@ pub enum OficlinicCreateAppointmentBadGatewayFailure {
     OficlinicPatientRecordMismatchFailure(OficlinicPatientRecordMismatchFailure),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicCreateAppointmentBodyDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicCreateAppointmentBodyClassification {
     /// Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.
@@ -63755,9 +63819,9 @@ pub struct OficlinicCreateAppointmentBody {
     /// A slot id from search_booking_slots or list_booking_slots in the same flow.
     #[serde(rename = "slotId")]
     pub slot_id: String,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicCreateAppointmentBodyDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -63925,6 +63989,7 @@ pub enum OficlinicCreateAppointmentUnprocessableContentFailure {
     CredentialsRejectedFailure(CredentialsRejectedFailure),
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+    OficlinicDocumentTypeNotListedFailure(OficlinicDocumentTypeNotListedFailure),
     OficlinicBookingValueUnresolvedFailure(OficlinicBookingValueUnresolvedFailure),
     OficlinicProgramUnitsNotSupportedFailure(OficlinicProgramUnitsNotSupportedFailure),
 }
@@ -63952,20 +64017,14 @@ pub enum OficlinicCreatePatientBadGatewayFailure {
     OficlinicPatientRecordMismatchFailure(OficlinicPatientRecordMismatchFailure),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicCreatePatientBodyDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicCreatePatientBody {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicCreatePatientBodyDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -64139,6 +64198,7 @@ pub enum OficlinicCreatePatientUnprocessableContentFailure {
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
     OficlinicRegistrationOptionNotFoundFailure(OficlinicRegistrationOptionNotFoundFailure),
+    OficlinicDocumentTypeNotListedFailure(OficlinicDocumentTypeNotListedFailure),
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -64223,6 +64283,29 @@ pub struct OficlinicDailyRosterPageResponse {
     /// What every answer carries besides its data or error.
     #[serde(rename = "metadata")]
     pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicDocumentTypeNotListedFailureCode {
+    #[serde(rename = "DOCUMENT_TYPE_NOT_LISTED")]
+    DOCUMENTTYPENOTLISTED,
+}
+
+/// The document type is not one the provider's patient form lists, so no patient was read and nothing was written. It is not evidence that the patient is absent.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicDocumentTypeNotListedFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: OficlinicDocumentTypeNotListedFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
 }
 
 /// A failed answer.
@@ -64938,6 +65021,137 @@ pub struct OficlinicListAffiliateTypesUnprocessableContentError {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OficlinicListAffiliateTypesUnprocessableContentFailure {
+    CredentialsRejectedFailure(CredentialsRejectedFailure),
+    OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
+    OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicListAppointmentContactsBadGatewayError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicListAppointmentContactsBadGatewayFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicListAppointmentContactsBadGatewayFailure {
+    OutcomeUnknownFailure(OutcomeUnknownFailure),
+    OficlinicSignInOutcomeUnknownFailure(OficlinicSignInOutcomeUnknownFailure),
+    ProviderProtocolChangedFailure(ProviderProtocolChangedFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicListAppointmentContactsBadRequestError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicListAppointmentContactsBadRequestFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicListAppointmentContactsBadRequestFailure {
+    InvalidInputFailure(InvalidInputFailure),
+    OficlinicInvalidCursorFailure(OficlinicInvalidCursorFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicListAppointmentContactsConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicListAppointmentContactsConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicListAppointmentContactsConflictFailure {
+    OficlinicConnectionRequiredFailure(OficlinicConnectionRequiredFailure),
+    OficlinicConnectionNotActiveFailure(OficlinicConnectionNotActiveFailure),
+    OficlinicConnectionBusyFailure(OficlinicConnectionBusyFailure),
+    OficlinicReauthenticationRequiredFailure(OficlinicReauthenticationRequiredFailure),
+    OficlinicReportNotGrantedFailure(OficlinicReportNotGrantedFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicListAppointmentContactsServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicListAppointmentContactsServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicListAppointmentContactsServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    ProviderUnavailableFailure(ProviderUnavailableFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicListAppointmentContactsTooManyRequestsError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicListAppointmentContactsTooManyRequestsFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicListAppointmentContactsTooManyRequestsFailure {
+    RateLimitedFailure(RateLimitedFailure),
+    OficlinicLoginCoolingDownFailure(OficlinicLoginCoolingDownFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicListAppointmentContactsUnprocessableContentError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicListAppointmentContactsUnprocessableContentFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicListAppointmentContactsUnprocessableContentFailure {
     CredentialsRejectedFailure(CredentialsRejectedFailure),
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
@@ -67732,12 +67946,6 @@ pub enum OficlinicLookupAppointmentsBadRequestFailure {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicLookupAppointmentsBodyDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum OficlinicLookupAppointmentsBodyStatus {
     #[serde(rename = "assigned")]
     Assigned,
@@ -67762,9 +67970,9 @@ pub struct OficlinicLookupAppointmentsBody {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicLookupAppointmentsBodyDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -67912,6 +68120,7 @@ pub enum OficlinicLookupAppointmentsUnprocessableContentFailure {
     CredentialsRejectedFailure(CredentialsRejectedFailure),
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+    OficlinicDocumentTypeNotListedFailure(OficlinicDocumentTypeNotListedFailure),
 }
 
 /// A failed answer.
@@ -67937,20 +68146,14 @@ pub enum OficlinicLookupPatientBadGatewayFailure {
     OficlinicPatientRecordMismatchFailure(OficlinicPatientRecordMismatchFailure),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicLookupPatientBodyDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicLookupPatientBody {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicLookupPatientBodyDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -68066,6 +68269,7 @@ pub enum OficlinicLookupPatientUnprocessableContentFailure {
     CredentialsRejectedFailure(CredentialsRejectedFailure),
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+    OficlinicDocumentTypeNotListedFailure(OficlinicDocumentTypeNotListedFailure),
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -68180,6 +68384,29 @@ pub struct OficlinicPatientNotFoundFailure {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicPatientRecordIncompleteFailureCode {
+    #[serde(rename = "PATIENT_RECORD_INCOMPLETE")]
+    PATIENTRECORDINCOMPLETE,
+}
+
+/// The saved patient record lacks a value the provider's patient form requires, or holds one the form cannot carry. A missing birth date, address or phone can be given in the request; anything else needs staff in the provider's own screen. Nothing was written.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicPatientRecordIncompleteFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: OficlinicPatientRecordIncompleteFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum OficlinicPatientRecordMismatchFailureCode {
     #[serde(rename = "PATIENT_RECORD_MISMATCH")]
     PATIENTRECORDMISMATCH,
@@ -68224,6 +68451,8 @@ pub struct OficlinicPatientRegistration {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum OficlinicPatientRegistrationOptionsListInputKind {
+    #[serde(rename = "documentType")]
+    DocumentType,
     #[serde(rename = "gender")]
     Gender,
     #[serde(rename = "zone")]
@@ -68268,9 +68497,27 @@ pub struct OficlinicPatientRegistrationOptionsListInput {
 pub type OficlinicPatientRegistrationOptionsListOutput = OficlinicListPatientRegistrationOptionsResult;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicPatientsCreateInputDocumentType {
-    #[serde(rename = "CC")]
-    CC,
+pub enum OficlinicPatientUpdateStatus {
+    #[serde(rename = "updated")]
+    Updated,
+    #[serde(rename = "unchanged")]
+    Unchanged,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicPatientUpdateVerification {
+    #[serde(rename = "read_back")]
+    ReadBack,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicPatientUpdate {
+    /// updated: the provider acknowledged the edit and a fresh read of the record shows every requested value. unchanged: the record already held them, so nothing was sent.
+    #[serde(rename = "status")]
+    pub status: OficlinicPatientUpdateStatus,
+    /// The outcome comes from reading the saved record, not from the answer alone.
+    #[serde(rename = "verification")]
+    pub verification: OficlinicPatientUpdateVerification,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -68278,9 +68525,9 @@ pub struct OficlinicPatientsCreateInput {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicPatientsCreateInputDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -68345,20 +68592,14 @@ pub struct OficlinicPatientsCreateInput {
 
 pub type OficlinicPatientsCreateOutput = OficlinicCreatePatientResult;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicPatientsLookupInputDocumentType {
-    #[serde(rename = "CC")]
-    CC,
-}
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicPatientsLookupInput {
     /// An Account connection id of the caller's organization.
     #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
     pub connection_id: Option<String>,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicPatientsLookupInputDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -68368,6 +68609,63 @@ pub struct OficlinicPatientsLookupInput {
 }
 
 pub type OficlinicPatientsLookupOutput = OficlinicLookupPatientResult;
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicPatientsUpdateInput {
+    /// An Account connection id of the caller's organization.
+    #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
+    pub connection_id: Option<String>,
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
+    #[serde(rename = "documentType")]
+    pub document_type: String,
+    /// The document number, digits only.
+    #[serde(rename = "documentNumber")]
+    pub document_number: String,
+    /// The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it.
+    #[serde(rename = "birthDate", default, skip_serializing_if = "Option::is_none")]
+    pub birth_date: Option<String>,
+    /// The confirmed residence address, when it changes.
+    #[serde(rename = "address", default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
+    /// The municipality code from the provider's catalog, when the patient now lives in another municipality.
+    #[serde(rename = "municipalityId", default, skip_serializing_if = "Option::is_none")]
+    pub municipality_id: Option<String>,
+    /// The residence zone code from the provider's catalog, when it changes.
+    #[serde(rename = "zoneId", default, skip_serializing_if = "Option::is_none")]
+    pub zone_id: Option<String>,
+    /// The confirmed contact phone, when it changes.
+    #[serde(rename = "phone", default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
+    /// Another confirmed contact phone, when it changes or the record has none.
+    #[serde(rename = "secondaryPhone", default, skip_serializing_if = "Option::is_none")]
+    pub secondary_phone: Option<String>,
+    /// The confirmed e-mail the patient uses, when it changes or the record has none.
+    #[serde(rename = "email", default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    /// The clinic-confirmed regime code.
+    #[serde(rename = "regimeId")]
+    pub regime_id: String,
+    /// The clinic-confirmed affiliate type code for this regime.
+    #[serde(rename = "affiliateTypeId")]
+    pub affiliate_type_id: String,
+    /// The provider relationship code, required when the affiliate type is neither C nor N.
+    #[serde(rename = "relationshipId", default, skip_serializing_if = "Option::is_none")]
+    pub relationship_id: Option<String>,
+    /// The clinic-confirmed salary range code for this regime.
+    #[serde(rename = "salaryRangeId")]
+    pub salary_range_id: String,
+    /// The authorized person confirmed the patient's identity and asked to save these details.
+    #[serde(rename = "confirm")]
+    pub confirm: serde_json::Value,
+    /// Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.
+    #[serde(rename = "idempotencyKey", default, skip_serializing_if = "Option::is_none")]
+    pub idempotency_key: Option<String>,
+    /// true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.
+    #[serde(rename = "agentMode", default, skip_serializing_if = "Option::is_none")]
+    pub agent_mode: Option<bool>,
+}
+
+pub type OficlinicPatientsUpdateOutput = OficlinicUpdatePatientResult;
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicPayer {
@@ -69202,6 +69500,29 @@ pub struct OficlinicReportCatalogPageResponse {
     pub metadata: ResponseMetadata,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum OficlinicReportNotGrantedFailureCode {
+    #[serde(rename = "REPORT_NOT_GRANTED")]
+    REPORTNOTGRANTED,
+}
+
+/// The provider login of the connection is not granted the reception agenda export, so nothing was read. It is not an empty agenda.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicReportNotGrantedFailure {
+    /// The failure code, stable across releases.
+    #[serde(rename = "code")]
+    pub code: OficlinicReportNotGrantedFailureCode,
+    /// What went wrong, for people; it never contains input values.
+    #[serde(rename = "message")]
+    pub message: String,
+    /// Whether repeating the same request may succeed.
+    #[serde(rename = "retryable")]
+    pub retryable: serde_json::Value,
+    /// No fields.
+    #[serde(rename = "data")]
+    pub data: Empty,
+}
+
 /// A failed answer.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OficlinicRescheduleAppointmentBadGatewayError {
@@ -69223,12 +69544,6 @@ pub enum OficlinicRescheduleAppointmentBadGatewayFailure {
     OficlinicSignInOutcomeUnknownFailure(OficlinicSignInOutcomeUnknownFailure),
     ProviderProtocolChangedFailure(ProviderProtocolChangedFailure),
     OficlinicPatientRecordMismatchFailure(OficlinicPatientRecordMismatchFailure),
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-pub enum OficlinicRescheduleAppointmentBodyDocumentType {
-    #[serde(rename = "CC")]
-    CC,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -69333,9 +69648,9 @@ pub struct OficlinicRescheduleAppointmentBody {
     /// A slot id from search_booking_slots or list_booking_slots in the same flow.
     #[serde(rename = "slotId")]
     pub slot_id: String,
-    /// Colombian citizenship card. Other document types are not verified against the provider yet.
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
     #[serde(rename = "documentType")]
-    pub document_type: OficlinicRescheduleAppointmentBodyDocumentType,
+    pub document_type: String,
     /// The document number, digits only.
     #[serde(rename = "documentNumber")]
     pub document_number: String,
@@ -69507,6 +69822,7 @@ pub enum OficlinicRescheduleAppointmentUnprocessableContentFailure {
     CredentialsRejectedFailure(CredentialsRejectedFailure),
     OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
     OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+    OficlinicDocumentTypeNotListedFailure(OficlinicDocumentTypeNotListedFailure),
     OficlinicBookingValueUnresolvedFailure(OficlinicBookingValueUnresolvedFailure),
     OficlinicProgramUnitsNotSupportedFailure(OficlinicProgramUnitsNotSupportedFailure),
 }
@@ -70465,6 +70781,219 @@ pub enum OficlinicSyncServiceCatalogConflictFailure {
     OficlinicConnectionRequiredFailure(OficlinicConnectionRequiredFailure),
     OficlinicConnectionNotActiveFailure(OficlinicConnectionNotActiveFailure),
     OficlinicReauthenticationRequiredFailure(OficlinicReauthenticationRequiredFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientBadGatewayError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicUpdatePatientBadGatewayFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicUpdatePatientBadGatewayFailure {
+    OutcomeUnknownFailure(OutcomeUnknownFailure),
+    OficlinicSignInOutcomeUnknownFailure(OficlinicSignInOutcomeUnknownFailure),
+    ProviderProtocolChangedFailure(ProviderProtocolChangedFailure),
+    OficlinicPatientRecordMismatchFailure(OficlinicPatientRecordMismatchFailure),
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientBody {
+    /// An Account connection id of the caller's organization.
+    #[serde(rename = "connectionId", default, skip_serializing_if = "Option::is_none")]
+    pub connection_id: Option<String>,
+    /// The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup.
+    #[serde(rename = "documentType")]
+    pub document_type: String,
+    /// The document number, digits only.
+    #[serde(rename = "documentNumber")]
+    pub document_number: String,
+    /// The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it.
+    #[serde(rename = "birthDate", default, skip_serializing_if = "Option::is_none")]
+    pub birth_date: Option<String>,
+    /// The confirmed residence address, when it changes.
+    #[serde(rename = "address", default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
+    /// The municipality code from the provider's catalog, when the patient now lives in another municipality.
+    #[serde(rename = "municipalityId", default, skip_serializing_if = "Option::is_none")]
+    pub municipality_id: Option<String>,
+    /// The residence zone code from the provider's catalog, when it changes.
+    #[serde(rename = "zoneId", default, skip_serializing_if = "Option::is_none")]
+    pub zone_id: Option<String>,
+    /// The confirmed contact phone, when it changes.
+    #[serde(rename = "phone", default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
+    /// Another confirmed contact phone, when it changes or the record has none.
+    #[serde(rename = "secondaryPhone", default, skip_serializing_if = "Option::is_none")]
+    pub secondary_phone: Option<String>,
+    /// The confirmed e-mail the patient uses, when it changes or the record has none.
+    #[serde(rename = "email", default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    /// The clinic-confirmed regime code.
+    #[serde(rename = "regimeId")]
+    pub regime_id: String,
+    /// The clinic-confirmed affiliate type code for this regime.
+    #[serde(rename = "affiliateTypeId")]
+    pub affiliate_type_id: String,
+    /// The provider relationship code, required when the affiliate type is neither C nor N.
+    #[serde(rename = "relationshipId", default, skip_serializing_if = "Option::is_none")]
+    pub relationship_id: Option<String>,
+    /// The clinic-confirmed salary range code for this regime.
+    #[serde(rename = "salaryRangeId")]
+    pub salary_range_id: String,
+    /// The authorized person confirmed the patient's identity and asked to save these details.
+    #[serde(rename = "confirm")]
+    pub confirm: serde_json::Value,
+    /// Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.
+    #[serde(rename = "idempotencyKey", default, skip_serializing_if = "Option::is_none")]
+    pub idempotency_key: Option<String>,
+    /// true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.
+    #[serde(rename = "agentMode", default, skip_serializing_if = "Option::is_none")]
+    pub agent_mode: Option<bool>,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientConflictError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicUpdatePatientConflictFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicUpdatePatientConflictFailure {
+    OficlinicConnectionRequiredFailure(OficlinicConnectionRequiredFailure),
+    OficlinicConnectionNotActiveFailure(OficlinicConnectionNotActiveFailure),
+    OficlinicConnectionBusyFailure(OficlinicConnectionBusyFailure),
+    OficlinicReauthenticationRequiredFailure(OficlinicReauthenticationRequiredFailure),
+    OficlinicPatientRecordIncompleteFailure(OficlinicPatientRecordIncompleteFailure),
+    OficlinicIdempotencyKeyReusedFailure(OficlinicIdempotencyKeyReusedFailure),
+    OficlinicWriteTargetUnresolvedFailure(OficlinicWriteTargetUnresolvedFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientNotFoundError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicUpdatePatientNotFoundFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicUpdatePatientNotFoundFailure {
+    OficlinicConnectionNotFoundFailure(OficlinicConnectionNotFoundFailure),
+    OficlinicPatientNotFoundFailure(OficlinicPatientNotFoundFailure),
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicUpdatePatientResult {
+    OficlinicPatientUpdate(OficlinicPatientUpdate),
+    OficlinicAgentText(OficlinicAgentText),
+}
+
+/// A successful answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientResultResponse {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: OficlinicUpdatePatientResult,
+    #[serde(rename = "error")]
+    pub error: serde_json::Value,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientServiceUnavailableError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicUpdatePatientServiceUnavailableFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicUpdatePatientServiceUnavailableFailure {
+    UpstreamUnavailableFailure(UpstreamUnavailableFailure),
+    ProviderUnavailableFailure(ProviderUnavailableFailure),
+    OficlinicWriteLedgerFullFailure(OficlinicWriteLedgerFullFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientTooManyRequestsError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicUpdatePatientTooManyRequestsFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicUpdatePatientTooManyRequestsFailure {
+    RateLimitedFailure(RateLimitedFailure),
+    OficlinicLoginCoolingDownFailure(OficlinicLoginCoolingDownFailure),
+}
+
+/// A failed answer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OficlinicUpdatePatientUnprocessableContentError {
+    #[serde(rename = "success")]
+    pub success: serde_json::Value,
+    #[serde(rename = "data")]
+    pub data: serde_json::Value,
+    #[serde(rename = "error")]
+    pub error: OficlinicUpdatePatientUnprocessableContentFailure,
+    /// What every answer carries besides its data or error.
+    #[serde(rename = "metadata")]
+    pub metadata: ResponseMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OficlinicUpdatePatientUnprocessableContentFailure {
+    CredentialsRejectedFailure(CredentialsRejectedFailure),
+    OficlinicContextNotAvailableFailure(OficlinicContextNotAvailableFailure),
+    OficlinicProviderIdentityMismatchFailure(OficlinicProviderIdentityMismatchFailure),
+    OficlinicRegistrationOptionNotFoundFailure(OficlinicRegistrationOptionNotFoundFailure),
+    OficlinicDocumentTypeNotListedFailure(OficlinicDocumentTypeNotListedFailure),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]

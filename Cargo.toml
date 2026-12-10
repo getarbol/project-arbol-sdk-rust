@@ -17,8 +17,8 @@ publish = false
 # The OpenAPI src/generated/ was generated from (`bun run generate` writes it): its info.version, and the
 # SHA-256 of its canonical JSON without info.version (generation/openapi-hash.ts).
 [package.metadata.arbol.openapi]
-release = "1.20261209.143232"
-sha256 = "8f5e0b38314e4d952be64969325f32f6691465b366996b68d83549d7d8cb8ba0"
+release = "1.20261210.210129"
+sha256 = "27092f9d11b54e5cac48ac34686cd026681d75e435649025a9f54332e0f9d36c"
 
 [dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
