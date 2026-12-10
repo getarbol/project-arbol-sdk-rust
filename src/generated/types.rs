@@ -78,9 +78,9 @@ pub struct AccountApiKey {
     pub scopes: Vec<String>,
     #[serde(rename = "createdAt")]
     pub created_at: String,
-    /// The UTC instant at which the key stops working.
+    /// The UTC instant at which the key stops working, or null if it has no expiration.
     #[serde(rename = "expiresAt")]
-    pub expires_at: String,
+    pub expires_at: Option<String>,
     #[serde(rename = "createdBy")]
     pub created_by: Option<String>,
 }
@@ -232,9 +232,9 @@ pub struct AccountApiKeysCreateInput {
     /// The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none.
     #[serde(rename = "integrations")]
     pub integrations: AccountApiKeysCreateInputIntegrations,
-    /// Exclusive expiration instant, with timezone. Defaults to ninety days from creation.
-    #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<String>,
+    /// Exclusive expiration instant with timezone. Omit it for ninety days, or explicitly pass null as an organization owner to create a key without expiration.
+    #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
+    pub expires_at: Option<Option<String>>,
 }
 
 pub type AccountApiKeysCreateOutput = AccountIssuedApiKey;
@@ -1465,9 +1465,9 @@ pub struct AccountCreateApiKeyBody {
     /// The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none.
     #[serde(rename = "integrations")]
     pub integrations: AccountCreateApiKeyBodyIntegrations,
-    /// Exclusive expiration instant, with timezone. Defaults to ninety days from creation.
-    #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<String>,
+    /// Exclusive expiration instant with timezone. Omit it for ninety days, or explicitly pass null as an organization owner to create a key without expiration.
+    #[serde(rename = "expiresAt", default, skip_serializing_if = "Option::is_none", with = "crate::nullable")]
+    pub expires_at: Option<Option<String>>,
 }
 
 /// A failed answer.
